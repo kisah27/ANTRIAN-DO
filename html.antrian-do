@@ -1,0 +1,110 @@
+# ANTRIAN DO KONTRAK SDD — THE UNI VENUS
+
+Aplikasi web antrian DO (Delivery Order) untuk kontraktor **THE UNI VENUS** yang dipakai bersama oleh 4 ekspedisi: **SMJ, PSU, SANTIKA, MITRA**. Satu folder ini berisi **7 halaman HTML terpisah** (masing-masing aplikasi berdiri sendiri) yang saling tersinkron **real-time** lewat Firebase Firestore.
+
+## Isi Folder
+
+| File | Aplikasi | Siapa yang pakai |
+|---|---|---|
+| `index.html` | Beranda | Tautan ke semua aplikasi |
+| `admin.html` | **ADMIN** | Admin — kelola semua antrian (PIN) |
+| `the-uni-venus.html` | **THE UNI VENUS** | Rekap antrian gabungan + tombol MASUK (PIN) |
+| `ekspedisi-smj.html` | Ekspedisi **SMJ** | Dispatcher SMJ |
+| `ekspedisi-psu.html` | Ekspedisi **PSU** | Dispatcher PSU |
+| `ekspedisi-santika.html` | Ekspedisi **SANTIKA** | Dispatcher SANTIKA |
+| `ekspedisi-mitra.html` | Ekspedisi **MITRA** | Dispatcher MITRA |
+| `firestore.rules` | Aturan keamanan Firebase | Ditempel di Firebase Console |
+| `README.md` | Panduan ini | — |
+
+## Cara Kerja Antrian (FIFO)
+
+1. Ekspedisi menulis **no pol** (contoh: `B 9258 TXR`), pilih jenis unit (**CDE / CDD / CDD LONG**), lalu klik **ANTRI**.
+2. Siapa yang mendaftar **paling awal otomatis menjadi nomor 1**; pendaftar berikutnya menyusul di bawahnya. Nomor urut dihitung otomatis dari urutan pendaftaran (pakai penomoran server Firebase, jadi aman walau dua ekspedisi mendaftar hampir bersamaan dan walau jam HP salah).
+3. Di halaman **THE UNI VENUS**, petugas meng klik **MASUK** pada unit yang sudah mendapat DO (diminta PIN admin). Unit itu keluar dari antrian → **nomor di bawahnya otomatis naik** (no. 2 jadi no. 1, dst.). Unit yang MASUK tersimpan di **Riwayat**.
+4. Rekap antrian dipisah **per jenis unit** (`# ANTRIAN DO UNIT CDE`, `# ANTRIAN DO UNIT CDD`, `# ANTRIAN DO UNIT CDD LONG`) di semua halaman, dan setiap ekspedisi hanya melihat **antriannya sendiri**. Hanya halaman THE UNI VENUS yang menggabungkan semua ekspedisi.
+
+Contoh rekap di halaman THE UNI VENUS:
+
+```
+ANTRIAN DO KONTRAK SDD THE UNI VENUS
+
+1. B 9258 TDR (SMJ)
+2. B 9537 UI (MITRA)
+3. B 9834 ERT (PSU)
+4. B 9735 JHG (SANTIKA)
+
+# ANTRIAN DO UNIT CDE
+1. B 9258 TDR (SMJ)
+2. B 9735 JHG (SANTIKA)
+
+# ANTRIAN DO UNIT CDD
+1. B 9537 UI (MITRA)
+
+# ANTRIAN DO UNIT CDD LONG
+1. B 9834 ERT (PSU)
+```
+
+Tombol **SALIN REKAP** menyalin teks persis seperti itu ke clipboard, siap ditempel ke WhatsApp.
+
+## Tombol per Aplikasi
+
+- **Aplikasi ekspedisi** (SMJ/PSU/SANTIKA/MITRA): kolom **tambah no pol** + tombol **ANTRI**, tombol **↩ UNDO ANTRIAN TERAKHIR** di atas, dan per baris ada **EDIT** (no pol / jenis unit, posisi urutan tetap) serta **HAPUS**. Tidak bisa menyentuh antrian ekspedisi lain.
+- **THE UNI VENUS**: hanya tampilan rekap + **MASUK** (PIN admin) + riwayat. Ekspedisi **tidak bisa mengedit** di sini — untuk koreksi, hubungi admin lewat tombol **WA Admin**.
+- **ADMIN**: masuk dengan PIN, lalu bisa semuanya — tambah antrian untuk ekspedisi mana pun, UNDO per ekspedisi, EDIT, HAPUS, MASUK, dan membersihkan riwayat.
+
+## Pemasangan di GitHub (GitHub Pages)
+
+1. Buat repository baru di GitHub (mis. `antrian-do`), lalu upload **seluruh isi folder ini** ke root repository.
+2. Buka **Settings → Pages → Build and deployment → Source: Deploy from a branch**, pilih branch `main` / folder `/ (root)` → **Save**.
+3. Tunggu 1–2 menit. Alamat aplikasi akan menjadi:
+   `https://<username>.github.io/<nama-repo>/`
+   - Ekspedisi SMJ: `…/ekspedisi-smj.html`
+   - Rekap: `…/the-uni-venus.html`
+   - Admin: `…/admin.html`
+4. Bagikan alamat masing-masing ke setiap ekspedisi (bisa disimpan sebagai bookmark / shortcut di HP).
+
+## Persiapan Firebase (sekali saja, ±3 menit)
+
+1. Buka [console.firebase.google.com](https://console.firebase.google.com) → proyek **antrian-do** (konfigurasi sudah tertanam di semua file).
+2. Menu **Build → Firestore Database** → **Create database**.
+   - Pilih **Firestore Native mode** (bukan Datastore).
+   - Lokasi bebas, sarankan `asia-southeast2` (Jakarta).
+   - Mulai dengan **Production mode**.
+3. Tab **Rules** → hapus isinya, tempel seluruh isi file `firestore.rules` → **Publish**.
+4. Selesai — tidak perlu membuat collection manual; collection `antrian`, `riwayat`, dan `meta` dibuat otomatis saat ANTRI pertama.
+
+> Status koneksi tampil di pojok kanan atas setiap halaman: hijau = tersambung, kuning = MODE CONTOH, merah = ada masalah (lihat bagian Masalah Umum).
+
+## Pengaturan yang Mudah Diganti
+
+Buka file HTML (semua halaman) di bagian atas `<script type="module">` — blok `CONFIG`:
+
+```js
+const CONFIG = {
+  adminPin: '1234',          // ← ganti PIN admin
+  waAdmin: '6281234567890',  // ← ganti nomor WA admin (format 62…, tanpa '+')
+  kontrak: 'KONTRAK SDD',
+  units: ['CDE', 'CDD', 'CDD LONG'],
+};
+```
+
+Ganti nilai ini di **semua file** agar konsisten. PIN saat ini adalah **1234** — segera ganti sebelum dipakai sungguhan.
+
+## Mode Contoh (untuk latihan)
+
+Tambahkan `?demo=1` pada alamat, misal `the-uni-venus.html?demo=1`. Aplikasi tampil dengan data contoh yang **tidak tersimpan** — cocok untuk melatih dispatcher sebelum database aktif. Tanpa `?demo=1`, aplikasi memakai Firebase sungguhan.
+
+## Catatan Keamanan (jujur, penting dibaca)
+
+- Aturan `firestore.rules` yang disertakan **terbuka** (semua orang yang tahu alamat bisa baca/tulis) karena aplikasi dipakai lintas perangkat tanpa login. Ini memang sengaja agar mudah dipakai dispatcher, tapi artinya: jangan sebarkan alamat URL ke luar lingkungan kerja.
+- **PIN admin disimpan di dalam file HTML** (client-side). Orang yang membuka source code halaman bisa melihatnya. PIN ini menjaga *kesalahan tekan* (mis. petugas venus tidak sengaja menekan MASUK), bukan keamanan mutlak. Kalau nanti butuh keamanan lebih kuat, bisa ditambahkan Firebase Auth (khusus admin) — struktur data tidak perlu berubah.
+
+## Masalah Umum
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Status merah "Akses ditolak — periksa firestore.rules" | Rules belum ditempel/dipublish | Ulangi langkah 3 di bagian Persiapan Firebase |
+| Status merah "Firestore belum aktif" | Database belum dibuat di proyek | Buat Firestore Database (langkah 2) |
+| Status kuning "MODE CONTOH" padahal tanpa `?demo=1` | Perangkat offline / gstatic terblokir Wi-Fi kantor | Cek koneksi internet; refresh halaman |
+| Antrian tidak muncul di HP lain | Halaman dibuka lewat file, bukan GitHub Pages | Pastikan semua pihak memakai alamat GitHub Pages yang sama |
+| Jam pada antrian aneh | Jam perangkat (untuk tampilan waktu kecil) | Urutan antrian tetap benar — memakai waktu server Firebase |
