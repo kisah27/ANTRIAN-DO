@@ -1,110 +1,617 @@
-# ANTRIAN DO KONTRAK SDD — THE UNI VENUS
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16336e">
+<title>ANTRIAN DO — ADMIN</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316336e'/><text x='16' y='21' font-size='13' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>DO</text></svg>">
+<style>:root{--navy:#16336e;--navy-d:#0f2554;--ink:#1e293b;--mut:#64748b;--line:#e2e8f0;
+  --bg:#f4f6fb;--card:#ffffff;--blue:#1d4ed8;--teal:#0f766e;--violet:#6d28d9;--orange:#c2410c}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding:14px clamp(10px,3vw,20px) 30px}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.topbar{max-width:1060px;margin:0 auto;padding:10px clamp(10px,3vw,20px);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--navy);letter-spacing:.06em;font-size:16px}
+.sub{font-size:12px;color:var(--mut)}
+.topright{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.homelink{font-size:13px;color:var(--navy);text-decoration:none;font-weight:600}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.load{background:#e2e8f0;color:#475569}
+.pill.ok{background:#dcfce7;color:#166534}
+.pill.demo{background:#fef3c7;color:#92400e}
+.pill.err{background:#fee2e2;color:#b91c1c}
+.banner{border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:600;margin-top:14px}
+.banner.warn{background:#fef9c3;border:1px solid #fde047;color:#713f12}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:16px clamp(12px,2.5vw,20px);margin:14px 0;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.cardhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h1{color:var(--navy);font-size:clamp(19px,4.5vw,28px);margin:0 0 8px;line-height:1.25}
+h2{color:var(--navy);font-size:clamp(15px,2.6vw,18px);margin:0}
+h3{color:var(--navy);margin:0 0 6px}
+.hint{color:var(--mut);font-size:13.5px;margin:8px 0 0}
+.note{font-size:13.5px;color:#334155;background:#f8fafc}
+.formrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#475569}
+.grow{flex:1 1 200px;min-width:170px}
+input,select{font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #cbd5e1;
+  border-radius:10px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,51,110,.12)}
+#inNopol,.adm-nopol,#edNopol{text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;
+  border-radius:10px;padding:10px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  text-decoration:none;letter-spacing:.02em}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--navy);color:#fff}.btn.primary:hover{background:var(--navy-d)}
+.btn.big{padding:13px 24px;font-size:15px}
+.btn.success{background:#15803d;color:#fff}.btn.success:hover{background:#166534}
+.btn.warn{background:#b45309;color:#fff}.btn.warn:hover{background:#92400e}
+.btn.danger{background:#b91c1c;color:#fff}.btn.danger:hover{background:#991b1b}
+.btn.ghost{background:#fff;color:#334155;border:1.5px solid #cbd5e1}
+.btn.ghost:hover{background:#f1f5f9}
+.btn.mini{padding:6px 10px;font-size:12px;border-radius:8px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #eef2f7;flex-wrap:wrap}
+.row:last-child{border-bottom:none}
+.rowmain{display:flex;align-items:center;gap:8px;flex:1 1 160px;min-width:0;flex-wrap:wrap}
+.no{min-width:30px;font-weight:800;color:var(--navy);font-size:15px}
+.nopol{font-weight:800;font-size:clamp(15px,2.6vw,18px);letter-spacing:.04em}
+.tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.03em;white-space:nowrap}
+.tag0{background:#e2e8f0;color:#334155}
+.tag1{background:#dbeafe;color:var(--blue)}
+.tag2{background:#ccfbf1;color:var(--teal)}
+.tag3{background:#ede9fe;color:var(--violet)}
+.tag4{background:#ffedd5;color:var(--orange)}
+.tag.unit{background:#f1f5f9;color:#475569}
+.tm{color:var(--mut);font-size:12px}
+.rowbtns{display:flex;gap:6px;margin-left:auto;flex-shrink:0}
+.empty{color:#94a3b8;font-style:italic;padding:12px 4px;font-size:14px}
+.chip{background:#eef2ff;color:var(--navy);border-radius:999px;padding:3px 10px;
+  font-size:12px;font-weight:800;white-space:nowrap}
+.unitblock{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+.unithead{background:#f8fafc;padding:9px 12px;font-weight:800;color:var(--navy);font-size:13.5px;
+  border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.unitblock .row{padding:10px 12px}
+.rekap{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px;margin:0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;
+  color:#0f172a;white-space:pre-wrap;overflow-x:auto;overflow-wrap:break-word}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;
+  justify-content:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:14px;padding:20px;max-width:430px;width:100%;
+  box-shadow:0 20px 50px rgba(15,23,42,.25)}
+.modal .fld{margin:10px 0}
+.modalbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.err{color:#b91c1c;font-size:13px;font-weight:600;margin-top:8px}
+.cmsg{white-space:pre-wrap;font-size:14.5px;margin:8px 0 0}
+#toastHost{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;
+  flex-direction:column;gap:8px;z-index:60;align-items:center;pointer-events:none}
+.toast{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;
+  font-weight:600;opacity:0;transform:translateY(10px);transition:all .25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{background:#b91c1c}
+.overlay input{margin-top:6px}
+details.card>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}
+.appcard{display:block;background:#fff;border:1.5px solid var(--line);border-radius:14px;
+  padding:18px;text-decoration:none;color:inherit;transition:all .15s}
+.appcard:hover{border-color:var(--navy);box-shadow:0 6px 16px rgba(22,51,110,.10);transform:translateY(-1px)}
+.appname{font-weight:800;color:var(--navy);font-size:16px;margin-bottom:4px}
+.appdesc{font-size:13px;color:var(--mut)}
+.appicon{font-size:22px;margin-bottom:8px}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:10px 16px 26px}
+@media (max-width:640px){
+  .card{padding:14px 12px}
+  .rowbtns{width:100%;margin-left:0;justify-content:flex-end}
+  .formrow .fld{width:100%}
+  .btn.big{width:100%}
+}</style>
+</head>
+<body>
+<header class="top"><div class="topbar">
+  <div><div class="brand">ANTRIAN DO</div><div class="sub">KONTRAK SDD &bull; THE UNI VENUS</div></div>
+  <div class="topright">
+    <a class="homelink" href="index.html">&#8592; Beranda</a>
+    <a class="btn mini ghost" href="https://wa.me/6281234567890?text=Halo%20admin%20ANTRIAN%20DO%20KONTRAK%20SDD%2C%20saya%20butuh%20bantuan." target="_blank" rel="noopener">WA Admin</a>
+    <span id="statusPill" class="pill load">Menghubungkan&hellip;</span>
+  </div>
+</div></header>
+<div class="wrap">
+<div id="demoBanner" class="banner warn" hidden></div>
+<main id="adminBody">
+<section class="card">
+  <div class="cardhead"><h2>Antrian Gabungan (semua ekspedisi)</h2><span class="chip" id="cntTotal">0 unit</span><button id="btnCopy" class="btn ghost">SALIN REKAP</button></div>
+  <div id="mainList"></div>
+</section>
+<div id="admCards"></div>
+<section class="card">
+  <div class="cardhead"><h2>Riwayat MASUK</h2><button id="btnBersihRiwayat" class="btn mini danger">BERSIHKAN RIWAYAT</button></div>
+  <div id="riwayatWrap"></div>
+</section>
+</main>
+<div class="wrap" id="adminLocked" hidden>
+  <section class="card"><h2>Akses ditolak</h2><p class="hint">PIN salah. Muat ulang halaman dan masukkan PIN yang benar, atau <a href="https://wa.me/6281234567890?text=Halo%20admin%20ANTRIAN%20DO%20KONTRAK%20SDD%2C%20saya%20butuh%20bantuan." target="_blank" rel="noopener">hubungi admin via WhatsApp</a>.</p></section>
+</div>
+</div>
+<footer>ANTRIAN DO KONTRAK SDD &bull; THE UNI VENUS &bull; Sinkron real-time via Firebase</footer>
+<script type="application/json" id="fb-config">{"apiKey": "AIzaSyB1veUGEr6tCY4sxYbqs5K_NeoOnypCgzc", "authDomain": "antrian-do.firebaseapp.com", "projectId": "antrian-do", "storageBucket": "antrian-do.firebasestorage.app", "messagingSenderId": "139252823318", "appId": "1:139252823318:web:f1af0395d12bc861080c37", "measurementId": "G-R0SZH3W44R"}</script>
+<script type="application/json" id="app-config">{"role": "admin"}</script>
+<script type="module">
+/* ============================================================
+   ANTRIAN DO KONTRAK SDD — THE UNI VENUS
+   Core JS bersama untuk semua halaman (admin / ekspedisi / venus)
+   ============================================================ */
+'use strict';
 
-Aplikasi web antrian DO (Delivery Order) untuk kontraktor **THE UNI VENUS** yang dipakai bersama oleh 4 ekspedisi: **SMJ, PSU, SANTIKA, MITRA**. Satu folder ini berisi **7 halaman HTML terpisah** (masing-masing aplikasi berdiri sendiri) yang saling tersinkron **real-time** lewat Firebase Firestore.
-
-## Isi Folder
-
-| File | Aplikasi | Siapa yang pakai |
-|---|---|---|
-| `index.html` | Beranda | Tautan ke semua aplikasi |
-| `admin.html` | **ADMIN** | Admin — kelola semua antrian (PIN) |
-| `the-uni-venus.html` | **THE UNI VENUS** | Rekap antrian gabungan + tombol MASUK (PIN) |
-| `ekspedisi-smj.html` | Ekspedisi **SMJ** | Dispatcher SMJ |
-| `ekspedisi-psu.html` | Ekspedisi **PSU** | Dispatcher PSU |
-| `ekspedisi-santika.html` | Ekspedisi **SANTIKA** | Dispatcher SANTIKA |
-| `ekspedisi-mitra.html` | Ekspedisi **MITRA** | Dispatcher MITRA |
-| `firestore.rules` | Aturan keamanan Firebase | Ditempel di Firebase Console |
-| `README.md` | Panduan ini | — |
-
-## Cara Kerja Antrian (FIFO)
-
-1. Ekspedisi menulis **no pol** (contoh: `B 9258 TXR`), pilih jenis unit (**CDE / CDD / CDD LONG**), lalu klik **ANTRI**.
-2. Siapa yang mendaftar **paling awal otomatis menjadi nomor 1**; pendaftar berikutnya menyusul di bawahnya. Nomor urut dihitung otomatis dari urutan pendaftaran (pakai penomoran server Firebase, jadi aman walau dua ekspedisi mendaftar hampir bersamaan dan walau jam HP salah).
-3. Di halaman **THE UNI VENUS**, petugas meng klik **MASUK** pada unit yang sudah mendapat DO (diminta PIN admin). Unit itu keluar dari antrian → **nomor di bawahnya otomatis naik** (no. 2 jadi no. 1, dst.). Unit yang MASUK tersimpan di **Riwayat**.
-4. Rekap antrian dipisah **per jenis unit** (`# ANTRIAN DO UNIT CDE`, `# ANTRIAN DO UNIT CDD`, `# ANTRIAN DO UNIT CDD LONG`) di semua halaman, dan setiap ekspedisi hanya melihat **antriannya sendiri**. Hanya halaman THE UNI VENUS yang menggabungkan semua ekspedisi.
-
-Contoh rekap di halaman THE UNI VENUS:
-
-```
-ANTRIAN DO KONTRAK SDD THE UNI VENUS
-
-1. B 9258 TDR (SMJ)
-2. B 9537 UI (MITRA)
-3. B 9834 ERT (PSU)
-4. B 9735 JHG (SANTIKA)
-
-# ANTRIAN DO UNIT CDE
-1. B 9258 TDR (SMJ)
-2. B 9735 JHG (SANTIKA)
-
-# ANTRIAN DO UNIT CDD
-1. B 9537 UI (MITRA)
-
-# ANTRIAN DO UNIT CDD LONG
-1. B 9834 ERT (PSU)
-```
-
-Tombol **SALIN REKAP** menyalin teks persis seperti itu ke clipboard, siap ditempel ke WhatsApp.
-
-## Tombol per Aplikasi
-
-- **Aplikasi ekspedisi** (SMJ/PSU/SANTIKA/MITRA): kolom **tambah no pol** + tombol **ANTRI**, tombol **↩ UNDO ANTRIAN TERAKHIR** di atas, dan per baris ada **EDIT** (no pol / jenis unit, posisi urutan tetap) serta **HAPUS**. Tidak bisa menyentuh antrian ekspedisi lain.
-- **THE UNI VENUS**: hanya tampilan rekap + **MASUK** (PIN admin) + riwayat. Ekspedisi **tidak bisa mengedit** di sini — untuk koreksi, hubungi admin lewat tombol **WA Admin**.
-- **ADMIN**: masuk dengan PIN, lalu bisa semuanya — tambah antrian untuk ekspedisi mana pun, UNDO per ekspedisi, EDIT, HAPUS, MASUK, dan membersihkan riwayat.
-
-## Pemasangan di GitHub (GitHub Pages)
-
-1. Buat repository baru di GitHub (mis. `antrian-do`), lalu upload **seluruh isi folder ini** ke root repository.
-2. Buka **Settings → Pages → Build and deployment → Source: Deploy from a branch**, pilih branch `main` / folder `/ (root)` → **Save**.
-3. Tunggu 1–2 menit. Alamat aplikasi akan menjadi:
-   `https://<username>.github.io/<nama-repo>/`
-   - Ekspedisi SMJ: `…/ekspedisi-smj.html`
-   - Rekap: `…/the-uni-venus.html`
-   - Admin: `…/admin.html`
-4. Bagikan alamat masing-masing ke setiap ekspedisi (bisa disimpan sebagai bookmark / shortcut di HP).
-
-## Persiapan Firebase (sekali saja, ±3 menit)
-
-1. Buka [console.firebase.google.com](https://console.firebase.google.com) → proyek **antrian-do** (konfigurasi sudah tertanam di semua file).
-2. Menu **Build → Firestore Database** → **Create database**.
-   - Pilih **Firestore Native mode** (bukan Datastore).
-   - Lokasi bebas, sarankan `asia-southeast2` (Jakarta).
-   - Mulai dengan **Production mode**.
-3. Tab **Rules** → hapus isinya, tempel seluruh isi file `firestore.rules` → **Publish**.
-4. Selesai — tidak perlu membuat collection manual; collection `antrian`, `riwayat`, dan `meta` dibuat otomatis saat ANTRI pertama.
-
-> Status koneksi tampil di pojok kanan atas setiap halaman: hijau = tersambung, kuning = MODE CONTOH, merah = ada masalah (lihat bagian Masalah Umum).
-
-## Pengaturan yang Mudah Diganti
-
-Buka file HTML (semua halaman) di bagian atas `<script type="module">` — blok `CONFIG`:
-
-```js
+/* ---------- Konfigurasi (GANTI DI SINI BILA PERLU) ---------- */
 const CONFIG = {
-  adminPin: '1234',          // ← ganti PIN admin
-  waAdmin: '6281234567890',  // ← ganti nomor WA admin (format 62…, tanpa '+')
+  adminPin: '1234',            // PIN admin — ganti sesuai keinginan
+  waAdmin: '6281234567890',    // No. WA admin, format internasional tanpa '+' (62…)
   kontrak: 'KONTRAK SDD',
   units: ['CDE', 'CDD', 'CDD LONG'],
 };
-```
+const EKSPEDISI = ['SMJ', 'PSU', 'SANTIKA', 'MITRA'];
 
-Ganti nilai ini di **semua file** agar konsisten. PIN saat ini adalah **1234** — segera ganti sebelum dipakai sungguhan.
+const firebaseConfig = JSON.parse(document.getElementById('fb-config').textContent);
+const APP = JSON.parse(document.getElementById('app-config').textContent);
+const DEMO_FLAG = new URLSearchParams(location.search).has('demo');
 
-## Mode Contoh (untuk latihan)
+/* ---------- Util ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const normNopol = (v) => String(v || '').toUpperCase().replace(/\s+/g, ' ').trim();
+const asDate = (t) => (t && typeof t.toDate === 'function' ? t.toDate() : (t instanceof Date ? t : null));
+const fmtTime = (t) => { const d = asDate(t); return d ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''; };
+const waLink = (txt) => 'https://wa.me/' + CONFIG.waAdmin + '?text=' + encodeURIComponent(txt || 'Halo admin ANTRIAN DO.');
+const store = {
+  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* abaikan */ } },
+};
 
-Tambahkan `?demo=1` pada alamat, misal `the-uni-venus.html?demo=1`. Aplikasi tampil dengan data contoh yang **tidak tersimpan** — cocok untuk melatih dispatcher sebelum database aktif. Tanpa `?demo=1`, aplikasi memakai Firebase sungguhan.
+const state = { db: null, fs: null, antrian: [], riwayat: [] };
+let DEMO_ON = false;
+const isDemo = () => DEMO_FLAG || DEMO_ON;
+const sortedAntrian = () => state.antrian.slice().sort((a, b) => (a.seq || 0) - (b.seq || 0));
 
-## Catatan Keamanan (jujur, penting dibaca)
+/* ---------- Status & pesan ---------- */
+function setStatus(kind, text) {
+  const el = $('#statusPill');
+  if (!el) return;
+  el.className = 'pill ' + kind; /* load | ok | demo | err */
+  el.textContent = text;
+}
+function showError(e) {
+  console.error(e);
+  const code = String((e && e.code) || e || '');
+  if (code.indexOf('permission-denied') >= 0) setStatus('err', 'Akses ditolak — periksa firestore.rules');
+  else if (code.indexOf('failed-precondition') >= 0 || code.indexOf('not-found') >= 0) setStatus('err', 'Firestore belum aktif — buat database dulu (lihat README)');
+  else setStatus('err', 'Gagal terhubung: ' + code.slice(0, 70));
+}
+function toast(msg, kind) {
+  let host = document.getElementById('toastHost');
+  if (!host) { host = document.createElement('div'); host.id = 'toastHost'; document.body.appendChild(host); }
+  const t = document.createElement('div');
+  t.className = 'toast ' + (kind || '');
+  t.textContent = msg;
+  host.appendChild(t);
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 3400);
+}
 
-- Aturan `firestore.rules` yang disertakan **terbuka** (semua orang yang tahu alamat bisa baca/tulis) karena aplikasi dipakai lintas perangkat tanpa login. Ini memang sengaja agar mudah dipakai dispatcher, tapi artinya: jangan sebarkan alamat URL ke luar lingkungan kerja.
-- **PIN admin disimpan di dalam file HTML** (client-side). Orang yang membuka source code halaman bisa melihatnya. PIN ini menjaga *kesalahan tekan* (mis. petugas venus tidak sengaja menekan MASUK), bukan keamanan mutlak. Kalau nanti butuh keamanan lebih kuat, bisa ditambahkan Firebase Auth (khusus admin) — struktur data tidak perlu berubah.
+/* ---------- Modal ---------- */
+function openModal(inner, dismissable) {
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' + inner + '</div>';
+  document.body.appendChild(ov);
+  if (dismissable) ov.addEventListener('click', (ev) => { if (ev.target === ov) ov.remove(); });
+  return ov;
+}
+function askConfirm(msg) {
+  return new Promise((resolve) => {
+    const ov = openModal(
+      '<h3>Konfirmasi</h3><p class="cmsg">' + esc(msg) + '</p>' +
+      '<div class="modalbtns"><button class="btn ghost" id="cfBatal">Batal</button>' +
+      '<button class="btn primary" id="cfOk">Ya, lanjut</button></div>', true);
+    const q = (s) => ov.querySelector(s);
+    q('#cfOk').addEventListener('click', () => { ov.remove(); resolve(true); });
+    q('#cfBatal').addEventListener('click', () => { ov.remove(); resolve(false); });
+    ov.addEventListener('click', (ev) => { if (ev.target === ov) resolve(false); });
+    q('#cfOk').focus();
+  });
+}
 
-## Masalah Umum
+/* ---------- PIN admin ---------- */
+function pinValid(v) { return String(v || '') === CONFIG.adminPin; }
+function requirePin() {
+  if (store.get('adPin') === '1') return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const ov = openModal(
+      '<h3>Akses Admin</h3>' +
+      '<p class="hint">Masukkan PIN admin untuk melanjutkan.</p>' +
+      '<input id="pinInput" type="password" inputmode="numeric" placeholder="PIN admin" autocomplete="off">' +
+      '<div id="pinErr" class="err" hidden>PIN salah. Hubungi admin via WhatsApp.</div>' +
+      '<div class="modalbtns">' +
+      '<a class="btn ghost" target="_blank" rel="noopener" href="' + waLink('Halo admin ANTRIAN DO, saya butuh PIN admin.') + '">WA Admin</a>' +
+      '<button class="btn ghost" id="pinBatal">Batal</button>' +
+      '<button class="btn primary" id="pinOk">Buka</button></div>', false);
+    const q = (s) => ov.querySelector(s);
+    const done = (ok) => { ov.remove(); resolve(ok); };
+    q('#pinOk').addEventListener('click', () => {
+      if (pinValid(q('#pinInput').value)) { store.set('adPin', '1'); done(true); }
+      else q('#pinErr').hidden = false;
+    });
+    q('#pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') q('#pinOk').click(); });
+    q('#pinBatal').addEventListener('click', () => done(false));
+    q('#pinInput').focus();
+  });
+}
 
-| Gejala | Penyebab | Solusi |
-|---|---|---|
-| Status merah "Akses ditolak — periksa firestore.rules" | Rules belum ditempel/dipublish | Ulangi langkah 3 di bagian Persiapan Firebase |
-| Status merah "Firestore belum aktif" | Database belum dibuat di proyek | Buat Firestore Database (langkah 2) |
-| Status kuning "MODE CONTOH" padahal tanpa `?demo=1` | Perangkat offline / gstatic terblokir Wi-Fi kantor | Cek koneksi internet; refresh halaman |
-| Antrian tidak muncul di HP lain | Halaman dibuka lewat file, bukan GitHub Pages | Pastikan semua pihak memakai alamat GitHub Pages yang sama |
-| Jam pada antrian aneh | Jam perangkat (untuk tampilan waktu kecil) | Urutan antrian tetap benar — memakai waktu server Firebase |
+/* ---------- Mode contoh (demo) ---------- */
+function seedDemo() {
+  const base = Date.now();
+  const rows = [
+    ['B 9258 TDR', 'SMJ', 'CDE', 1],
+    ['B 9537 UI', 'MITRA', 'CDD', 2],
+    ['B 9834 ERT', 'PSU', 'CDD LONG', 3],
+    ['B 9735 JHG', 'SANTIKA', 'CDE', 4],
+    ['B 9112 KA', 'SMJ', 'CDD', 5],
+  ];
+  state.antrian = rows.map((r) => ({ id: 'demo' + r[3], nopol: r[0], ekspedisi: r[1], unit: r[2], seq: r[3], ts: new Date(base - (6 - r[3]) * 60000) }));
+  state.riwayat = [{ id: 'demoR1', nopol: 'B 9088 CC', ekspedisi: 'MITRA', unit: 'CDD LONG', mseq: 1, masukAt: new Date(base - 15 * 60000) }];
+}
+function enableDemo(reason) {
+  DEMO_ON = true;
+  seedDemo();
+  renderAll();
+  setStatus('demo', 'MODE CONTOH');
+  const b = $('#demoBanner');
+  if (b) { b.textContent = '⚠ ' + reason + ' — data yang Anda lihat hanya contoh dan TIDAK tersimpan.'; b.hidden = false; }
+}
+
+/* ---------- Firebase ---------- */
+async function initDb() {
+  const fb = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const fs = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const app = fb.initializeApp(firebaseConfig);
+  state.db = fs.getFirestore(app);
+  state.fs = fs;
+  fs.onSnapshot(fs.query(fs.collection(state.db, 'antrian'), fs.orderBy('seq', 'asc')), (snap) => {
+    state.antrian = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    renderAll();
+  }, showError);
+  if (APP.role !== 'ekspedisi') {
+    fs.onSnapshot(fs.query(fs.collection(state.db, 'riwayat'), fs.orderBy('mseq', 'desc'), fs.limit(50)), (snap) => {
+      state.riwayat = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+      renderAll();
+    }, showError);
+  }
+  setStatus('ok', 'Terhubung Firebase');
+}
+
+/* ---------- Render: bagian bersama ---------- */
+function tagHTML(ek) {
+  const i = EKSPEDISI.indexOf(ek);
+  return '<span class="tag tag' + (i < 0 ? 0 : i + 1) + '">' + esc(ek) + '</span>';
+}
+function rowsHTML(list, opts) {
+  if (!list.length) return '<div class="empty">(antrian kosong)</div>';
+  return list.map((a, i) => {
+    let h = '<div class="row"><div class="rowmain"><span class="no">' + (i + 1) + '.</span><span class="nopol">' + esc(a.nopol) + '</span>';
+    if (opts.ek) h += tagHTML(a.ekspedisi);
+    if (opts.unit) h += '<span class="tag unit">' + esc(a.unit) + '</span>';
+    const t = fmtTime(a.ts);
+    if (t) h += '<span class="tm">' + t + '</span>';
+    h += '</div><div class="rowbtns">';
+    if (opts.masuk) h += '<button class="btn mini success" data-act="masuk" data-id="' + esc(a.id) + '">MASUK</button>';
+    if (opts.edit) h += '<button class="btn mini" data-act="edit" data-id="' + esc(a.id) + '">EDIT</button>';
+    if (opts.hapus) h += '<button class="btn mini danger" data-act="hapus" data-id="' + esc(a.id) + '">HAPUS</button>';
+    h += '</div></div>';
+    return h;
+  }).join('');
+}
+function sectionsHTML(list, opts) {
+  return CONFIG.units.map((u) => {
+    const sub = list.filter((a) => (a.unit || '') === u);
+    return '<div class="unitblock"><div class="unithead"># ANTRIAN DO UNIT ' + esc(u) + '<span class="chip">' + sub.length + '</span></div>' +
+      rowsHTML(sub, opts) + '</div>';
+  }).join('');
+}
+function riwayatHTML(allowHapus) {
+  if (!state.riwayat.length) return '<div class="empty">(belum ada riwayat)</div>';
+  return state.riwayat.map((r) => {
+    let h = '<div class="row riw"><div class="rowmain"><span class="nopol">' + esc(r.nopol) + '</span>' + tagHTML(r.ekspedisi) +
+      '<span class="tag unit">' + esc(r.unit) + '</span>';
+    const t = fmtTime(r.masukAt);
+    if (t) h += '<span class="tm">masuk ' + t + '</span>';
+    h += '</div>';
+    if (allowHapus) h += '<div class="rowbtns"><button class="btn mini danger" data-act="hapusRiwayat" data-id="' + esc(r.id) + '">HAPUS</button></div>';
+    h += '</div>';
+    return h;
+  }).join('');
+}
+
+/* ---------- Render: per peran ---------- */
+function renderAll() {
+  if (APP.role === 'ekspedisi') renderEkspedisi();
+  else if (APP.role === 'venus') renderVenus();
+  else if (APP.role === 'admin') renderAdmin();
+}
+function renderEkspedisi() {
+  const mine = sortedAntrian().filter((a) => a.ekspedisi === APP.ekspedisi);
+  const w = $('#queueWrap'); if (w) w.innerHTML = sectionsHTML(mine, { edit: true, hapus: true });
+  const c = $('#cnt'); if (c) c.textContent = mine.length + ' unit';
+  const rb = $('#rekapBox'); if (rb) rb.textContent = rekapEkspedisiText(APP.ekspedisi);
+}
+function renderVenus() {
+  const L = sortedAntrian();
+  const ml = $('#mainList'); if (ml) ml.innerHTML = rowsHTML(L, { ek: true, masuk: true });
+  const uw = $('#unitWrap'); if (uw) uw.innerHTML = sectionsHTML(L, { ek: true, masuk: true });
+  const rw = $('#riwayatWrap'); if (rw) rw.innerHTML = riwayatHTML(false);
+  const rc = $('#rekapCnt'); if (rc) rc.textContent = L.length + ' unit';
+  const rb = $('#rekapBox'); if (rb) rb.textContent = rekapVenusText();
+}
+function renderAdmin() {
+  const L = sortedAntrian();
+  const ml = $('#mainList'); if (ml) ml.innerHTML = rowsHTML(L, { ek: true, unit: true, masuk: true, edit: true, hapus: true });
+  const tc = $('#cntTotal'); if (tc) tc.textContent = L.length + ' unit';
+  EKSPEDISI.forEach((ek) => {
+    const w = document.getElementById('q-' + ek);
+    if (w) w.innerHTML = sectionsHTML(L.filter((a) => a.ekspedisi === ek), { masuk: true, edit: true, hapus: true });
+    const c = document.getElementById('cnt-' + ek);
+    if (c) c.textContent = L.filter((a) => a.ekspedisi === ek).length + ' unit';
+  });
+  const rw = $('#riwayatWrap'); if (rw) rw.innerHTML = riwayatHTML(true);
+}
+
+/* ---------- Teks rekap ---------- */
+function rekapVenusText() {
+  const L = sortedAntrian();
+  const out = ['ANTRIAN DO ' + CONFIG.kontrak + ' THE UNI VENUS', ''];
+  L.forEach((a, i) => out.push((i + 1) + '. ' + a.nopol + ' (' + a.ekspedisi + ')'));
+  CONFIG.units.forEach((u) => {
+    const sub = L.filter((a) => a.unit === u);
+    out.push('', '# ANTRIAN DO UNIT ' + u);
+    if (!sub.length) out.push('(kosong)');
+    sub.forEach((a, i) => out.push((i + 1) + '. ' + a.nopol + ' (' + a.ekspedisi + ')'));
+  });
+  return out.join('\n');
+}
+function rekapEkspedisiText(ek) {
+  const L = sortedAntrian().filter((a) => a.ekspedisi === ek);
+  const out = ['ANTRIAN DO ' + CONFIG.kontrak + ' ' + ek, ''];
+  CONFIG.units.forEach((u) => {
+    const sub = L.filter((a) => a.unit === u);
+    out.push('# ANTRIAN DO UNIT ' + u);
+    if (!sub.length) out.push('(kosong)');
+    sub.forEach((a, i) => out.push((i + 1) + '. ' + a.nopol));
+    out.push('');
+  });
+  return out.join('\n').replace(/\s+$/, '');
+}
+
+/* ---------- Aksi data ---------- */
+async function tambahAntrian(nopolRaw, unit, ekspedisi) {
+  const nopol = normNopol(nopolRaw);
+  if (!nopol) { toast('No polisi wajib diisi.', 'err'); return false; }
+  if (CONFIG.units.indexOf(unit) < 0) { toast('Pilih jenis unit (CDE / CDD / CDD LONG).', 'err'); return false; }
+  if (sortedAntrian().some((a) => normNopol(a.nopol) === nopol)) {
+    const go = await askConfirm(nopol + ' sudah ada di antrian.\nTambahkan tetap?');
+    if (!go) return false;
+  }
+  if (isDemo() || !state.db) {
+    const next = sortedAntrian().reduce((m, a) => Math.max(m, a.seq || 0), 0) + 1;
+    state.antrian.push({ id: 'demo' + next + '-' + Date.now(), nopol: nopol, ekspedisi: ekspedisi, unit: unit, seq: next, ts: new Date() });
+    renderAll();
+    return true;
+  }
+  try {
+    await state.fs.runTransaction(state.db, async (t) => {
+      const cRef = state.fs.doc(state.db, 'meta', 'counter');
+      const c = await t.get(cRef);
+      const next = (c.exists() && c.data().seq ? c.data().seq : 0) + 1;
+      t.set(cRef, { seq: next }, { merge: true });
+      t.set(state.fs.doc(state.fs.collection(state.db, 'antrian')),
+        { nopol: nopol, ekspedisi: ekspedisi, unit: unit, seq: next, ts: state.fs.serverTimestamp() });
+    });
+    return true;
+  } catch (e) { showError(e); return false; }
+}
+async function hapusAntrianDoc(id) {
+  if (isDemo() || !state.db) { state.antrian = state.antrian.filter((a) => a.id !== id); renderAll(); return; }
+  try { await state.fs.deleteDoc(state.fs.doc(state.db, 'antrian', id)); }
+  catch (e) { showError(e); }
+}
+async function undoLast(scopeEk) {
+  const list = sortedAntrian().filter((a) => !scopeEk || a.ekspedisi === scopeEk);
+  if (!list.length) { toast('Tidak ada antrian untuk di-undo.', 'err'); return; }
+  const last = list[list.length - 1];
+  const ok = await askConfirm('UNDO antrian terakhir?\n' + last.seq + '. ' + last.nopol + ' (' + last.ekspedisi + ' — ' + last.unit + ')');
+  if (!ok) return;
+  await hapusAntrianDoc(last.id);
+  toast('Antrian terakhir di-undo.');
+}
+function editAntrian(id) {
+  const a = state.antrian.find((x) => x.id === id);
+  if (!a) return;
+  const ov = openModal(
+    '<h3>EDIT ANTRIAN</h3>' +
+    '<label class="fld">No Polisi<input id="edNopol" value="' + esc(a.nopol) + '" autocomplete="off"></label>' +
+    '<label class="fld">Jenis Unit<select id="edUnit">' +
+    CONFIG.units.map((u) => '<option' + (u === a.unit ? ' selected' : '') + '>' + esc(u) + '</option>').join('') +
+    '</select></label>' +
+    '<p class="hint">Nomor urut tidak berubah — unit tetap di posisi antriannya.</p>' +
+    '<div class="modalbtns"><button class="btn ghost" id="edBatal">Batal</button>' +
+    '<button class="btn primary" id="edOk">Simpan</button></div>', true);
+  const q = (s) => ov.querySelector(s);
+  q('#edBatal').addEventListener('click', () => ov.remove());
+  const save = async () => {
+    const np = normNopol(q('#edNopol').value);
+    const un = q('#edUnit').value;
+    if (!np) { toast('No polisi wajib diisi.', 'err'); return; }
+    ov.remove();
+    if (isDemo() || !state.db) { a.nopol = np; a.unit = un; renderAll(); toast('Antrian diperbarui.'); return; }
+    try { await state.fs.updateDoc(state.fs.doc(state.db, 'antrian', id), { nopol: np, unit: un }); toast('Antrian diperbarui.'); }
+    catch (e) { showError(e); }
+  };
+  q('#edOk').addEventListener('click', save);
+  q('#edNopol').addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+  q('#edNopol').focus();
+}
+async function doMasuk(id) {
+  const a = state.antrian.find((x) => x.id === id);
+  if (!a) return;
+  if (APP.role === 'venus') {
+    const ok = await requirePin();
+    if (!ok) return;
+  }
+  const go = await askConfirm('Tandai MASUK (dapat DO)?\n' + a.nopol + ' (' + a.ekspedisi + ' — ' + a.unit + ')\n\nUnit keluar dari antrian, nomor di bawahnya otomatis naik.');
+  if (!go) return;
+  if (isDemo() || !state.db) {
+    state.antrian = state.antrian.filter((x) => x.id !== id);
+    state.riwayat.unshift(Object.assign({}, a, { mseq: Date.now(), masukAt: new Date() }));
+    renderAll();
+    toast(a.nopol + ' MASUK — antrian bergeser.');
+    return;
+  }
+  try {
+    await state.fs.runTransaction(state.db, async (t) => {
+      const ref = state.fs.doc(state.db, 'antrian', id);
+      const s = await t.get(ref);
+      if (!s.exists()) return;
+      const cRef = state.fs.doc(state.db, 'meta', 'counter');
+      const c = await t.get(cRef);
+      const mseq = (c.exists() && c.data().seq ? c.data().seq : 0) + 1;
+      t.set(cRef, { seq: mseq }, { merge: true });
+      t.set(state.fs.doc(state.fs.collection(state.db, 'riwayat')),
+        Object.assign({}, s.data(), { mseq: mseq, masukAt: state.fs.serverTimestamp() }));
+      t.delete(ref);
+    });
+    toast(a.nopol + ' MASUK — antrian bergeser.');
+  } catch (e) { showError(e); }
+}
+async function hapusRiwayatDoc(id) {
+  const ok = await askConfirm('Hapus catatan riwayat ini?');
+  if (!ok) return;
+  if (isDemo() || !state.db) { state.riwayat = state.riwayat.filter((r) => r.id !== id); renderAll(); return; }
+  try { await state.fs.deleteDoc(state.fs.doc(state.db, 'riwayat', id)); }
+  catch (e) { showError(e); }
+}
+async function bersihkanRiwayat() {
+  if (!state.riwayat.length) { toast('Riwayat kosong.', 'err'); return; }
+  const ok = await askConfirm('Hapus SEMUA riwayat (' + state.riwayat.length + ' catatan)?');
+  if (!ok) return;
+  if (isDemo() || !state.db) { state.riwayat = []; renderAll(); return; }
+  try {
+    for (const r of state.riwayat) await state.fs.deleteDoc(state.fs.doc(state.db, 'riwayat', r.id));
+    toast('Riwayat dibersihkan.');
+  } catch (e) { showError(e); }
+}
+async function salinText(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    ta.remove();
+  }
+  if (btn) {
+    const old = btn.textContent;
+    btn.textContent = ok ? 'TERSALIN ✓' : 'GAGAL — SALIN MANUAL';
+    setTimeout(() => { btn.textContent = old; }, 2000);
+  }
+}
+
+/* ---------- Delegasi klik aksi ---------- */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  const id = b.dataset.id;
+  if (act === 'masuk') doMasuk(id);
+  else if (act === 'edit') editAntrian(id);
+  else if (act === 'hapus') {
+    const a = state.antrian.find((x) => x.id === id);
+    if (!a) return;
+    askConfirm('HAPUS dari antrian?\n' + a.nopol + ' (' + a.ekspedisi + ' — ' + a.unit + ')').then((ok) => { if (ok) hapusAntrianDoc(id); });
+  }
+  else if (act === 'hapusRiwayat') hapusRiwayatDoc(id);
+});
+
+/* ---------- Binding per halaman ---------- */
+function bindEkspedisiPage() {
+  const inp = $('#inNopol'), sel = $('#inUnit'), btn = $('#btnAntri');
+  const submit = async () => {
+    const ok = await tambahAntrian(inp.value, sel.value, APP.ekspedisi);
+    if (ok) { inp.value = ''; inp.focus(); }
+  };
+  btn.addEventListener('click', submit);
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+  $('#btnUndo').addEventListener('click', () => undoLast(APP.ekspedisi));
+  $('#btnCopy').addEventListener('click', (e) => salinText($('#rekapBox').textContent, e.target));
+}
+function bindVenusPage() {
+  $('#btnCopy').addEventListener('click', (e) => salinText(rekapVenusText(), e.target));
+}
+function buildAdminPage() {
+  const host = $('#admCards');
+  host.innerHTML = EKSPEDISI.map((ek) =>
+    '<section class="card">' +
+    '<div class="cardhead"><h2>Ekspedisi ' + esc(ek) + '</h2><span class="chip" id="cnt-' + esc(ek) + '">0 unit</span>' +
+    '<button class="btn mini warn" data-undo="' + esc(ek) + '">↩ UNDO TERAKHIR</button></div>' +
+    '<div class="formrow">' +
+    '<div class="fld grow"><input class="adm-nopol" data-ek="' + esc(ek) + '" placeholder="No polisi, contoh: B 9258 TXR" autocomplete="off"></div>' +
+    '<div class="fld"><select class="adm-unit" data-ek="' + esc(ek) + '">' +
+    CONFIG.units.map((u) => '<option>' + esc(u) + '</option>').join('') + '</select></div>' +
+    '<button class="btn primary" data-add="' + esc(ek) + '">ANTRI</button>' +
+    '</div><div id="q-' + esc(ek) + '"></div></section>'
+  ).join('');
+  host.addEventListener('click', (e) => {
+    const add = e.target.closest('[data-add]');
+    const un = e.target.closest('[data-undo]');
+    if (add) {
+      const ek = add.dataset.add;
+      const inp = host.querySelector('.adm-nopol[data-ek="' + ek + '"]');
+      const sel = host.querySelector('.adm-unit[data-ek="' + ek + '"]');
+      tambahAntrian(inp.value, sel.value, ek).then((ok) => { if (ok) { inp.value = ''; inp.focus(); } });
+    }
+    if (un) undoLast(un.dataset.undo);
+  });
+  host.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('adm-nopol')) {
+      host.querySelector('[data-add="' + e.target.dataset.ek + '"]').click();
+    }
+  });
+  $('#btnCopy').addEventListener('click', (e) => salinText(rekapVenusText(), e.target));
+  $('#btnBersihRiwayat').addEventListener('click', bersihkanRiwayat);
+}
+
+/* ---------- Boot ---------- */
+async function boot() {
+  if (APP.role === 'admin') {
+    const ok = await requirePin();
+    if (!ok) {
+      document.getElementById('adminBody').hidden = true;
+      document.getElementById('adminLocked').hidden = false;
+      return;
+    }
+  }
+  if (APP.role === 'ekspedisi') bindEkspedisiPage();
+  if (APP.role === 'venus') bindVenusPage();
+  if (APP.role === 'admin') buildAdminPage();
+  if (DEMO_FLAG) { enableDemo('Anda membuka dengan ?demo=1'); return; }
+  try { await initDb(); }
+  catch (e) {
+    console.error(e);
+    enableDemo('Firebase tidak dapat dijangkau dari perangkat ini (offline?)');
+  }
+}
+boot();
+</script>
+</body>
+</html>
