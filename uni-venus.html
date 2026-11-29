@@ -366,7 +366,7 @@ details.eksp .dalam{padding:4px 16px 14px}
     <div>
       <p class="kicker">Pemberi Delivery Order</p>
       <h1>The Uni Venus &mdash; Perintah MASUK</h1>
-      <p class="lede">Hanya The Uni Venus yang dapat mengeksekusi <strong>MASUK</strong>. Setiap tipe unit memiliki <strong>antrian sendiri</strong> (CDE / CDD / CDD LONG) &mdash; panggil unit paling depan di antrian tipenya; unit yang masuk hilang dari antrian dan nomor di bawahnya naik otomatis. Unit di posisi bawah juga bisa langsung dipanggil.</p>
+      <p class="lede">Hanya The Uni Venus yang dapat mengeksekusi <strong>MASUK</strong>. Setiap tipe unit memiliki <strong>antrian sendiri</strong> (CDE / CDD / CDD LONG) &mdash; panggil unit paling depan di antrian tipenya; unit yang masuk hilang dari antrian dan nomor di bawahnya naik otomatis. Unit di posisi bawah juga bisa langsung dipanggil. Unit yang sudah masuk turun ke bagian <strong>paling bawah</strong> halaman tanpa nomor antrian, lengkap dengan tombol <strong>DAFTAR</strong> untuk mengantrekan ulang.</p>
     </div>
     <div class="jam-kotak"><span class="jam" id="jamLive">--:--:--</span><span class="jam-tgl" id="tglLive">&mdash;</span></div>
   </section>
@@ -389,6 +389,11 @@ details.eksp .dalam{padding:4px 16px 14px}
   <section class="card">
     <div class="card-head"><div><p class="kicker">Tersimpan otomatis saat ekspedisi mendaftar</p><h2>Daftar Unit Semua Ekspedisi</h2></div></div>
     <div id="perEkspedisi"></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><p class="kicker">Sudah dipanggil masuk hari ini &mdash; tanpa nomor antrian</p><h2>Unit Masuk &mdash; Daftar Ulang</h2></div><span class="chip" id="cntSudahMasuk">0 unit</span></div>
+    <div id="sudahMasuk"></div>
+    <p class="hint hint-foot">Unit yang sudah <strong>MASUK</strong> turun ke sini <strong>tanpa nomor antrian</strong>. Klik tombol <strong>DAFTAR</strong> pada barisnya untuk mengembalikannya ke antrian DO &mdash; otomatis mendapat nomor baru di posisi paling bawah antrian tipenya, sesuai ekspedisi asal unit.</p>
   </section>
 </main>
 <footer class="foot">ANTRIAN DO &mdash; THE UNI VENUS &middot; Data tampil real-time via Firebase &middot; Waktu WIB (Asia/Jakarta)</footer>
@@ -520,12 +525,22 @@ function konfirmasi(op){
   });
 }
 
-/* ---------- Helper antrian (TERPISAH PER TIPE UNIT) ---------- */
+/* ---------- Helper antrian (TERPISAH PER TIPE, urutan FIFO waktu daftar) ----------
+   Urutan antrian dihitung dari WAKTU PENDAFTARAN (createdAt), bukan dari nomor.
+   Alasan: entri lama (sebelum pemisahan per tipe) memakai nomor counter gabungan;
+   bila diurutkan per nomor, unit baru (nomor 1) salah naik ke atas unit lama yang
+   mendaftar lebih dulu. FIFO berdasarkan waktu selalu menghasilkan urutan benar. */
+function urutFIFO(a,b){
+  const ta = a.createdAt ? a.createdAt.getTime() : 0;
+  const tb = b.createdAt ? b.createdAt.getTime() : 0;
+  if(ta !== tb) return ta - tb;
+  return a.noUrut - b.noUrut;
+}
 function antrianAktif(arr){
-  return arr.filter(x => x.status === 'menunggu').sort((a,b) => a.noUrut - b.noUrut);
+  return arr.filter(x => x.status === 'menunggu').sort(urutFIFO);
 }
 function antrianTipe(arr, tipe){
-  return arr.filter(x => x.status === 'menunggu' && x.tipe === tipe).sort((a,b) => a.noUrut - b.noUrut);
+  return arr.filter(x => x.status === 'menunggu' && x.tipe === tipe).sort(urutFIFO);
 }
 function posisiDalam(arr, id){
   const x = arr.find(v => v.id === id);
@@ -549,6 +564,25 @@ function statusChip(x, pos){
   if(x.status === 'menunggu') return '<span class="chip chip-ok">' + icon('clock') + ' Menunggu · No. ' + (pos || '?') + '</span>';
   if(x.status === 'masuk') return '<span class="chip chip-info">' + icon('check') + ' Masuk · ' + jam(x.enteredAt) + '</span>';
   return '<span class="chip chip-err">' + icon('x') + ' Dibatalkan · ' + jam(x.batalAt) + '</span>';
+}
+
+/* ---------- Unit yang sudah MASUK hari ini (bagian paling bawah, tanpa nomor) ----------
+   Satu baris terkini per plat (bila unit masuk → daftar ulang → masuk lagi, baris
+   lama digantikan). Diurut dari yang terakhir masuk. Bila eksp diberikan, hanya
+   unit ekspedisi itu.                                                      */
+function masukHariIni(arr, eksp){
+  const today = kunciHari(new Date());
+  const terkini = {};
+  arr.forEach(x => {
+    if(x.status !== 'masuk' || kunciHari(x.enteredAt) !== today) return;
+    if(eksp && x.ekspedisi !== eksp) return;
+    if(!terkini[x.plat] || (x.enteredAt || 0) > (terkini[x.plat].enteredAt || 0)) terkini[x.plat] = x;
+  });
+  return Object.keys(terkini).map(k => terkini[k]).sort((a,b) => (b.enteredAt || 0) - (a.enteredAt || 0));
+}
+/* Apakah plat ini sedang memegang nomor antrian (status menunggu)? */
+function sedangAntre(arr, plat){
+  return arr.some(w => w.plat === plat && w.status === 'menunggu');
 }
 
 /* ---------- Backend (Firebase live + mode demo file://) ---------- */
@@ -638,6 +672,8 @@ const Backend = (() => {
   async function daftar(plate, tipe, ekspedisi){
     if(mode === 'demo'){
       if(!store.config.daftarOpen) throw new Error('Pendaftaran sedang DITUTUP oleh Admin.');
+      const dup = store.antrian.find(x => x.status === 'menunggu' && x.plat === plate);
+      if(dup) throw new Error('Plat ' + plate + ' masih menunggu di antrian ' + dup.tipe + ' (No. ' + dup.noUrut + ') — tidak perlu mendaftar dua kali.');
       store.seq[tipe] = (store.seq[tipe] || 0) + 1;
       const item = { id:'u' + Date.now() + Math.random().toString(16).slice(2,6), plat:plate, tipe, ekspedisi, noUrut: store.seq[tipe], status:'menunggu', createdAt:new Date(), enteredAt:null, batalAt:null, batalAlasan:'' };
       store.antrian.push(item);
@@ -645,8 +681,12 @@ const Backend = (() => {
       emit('antrian');
       return item.noUrut;
     }
-    const { runTransaction, doc, collection, serverTimestamp } = fs;
+    const { runTransaction, doc, collection, serverTimestamp, query, where } = fs;
     return runTransaction(db, async tx => {
+      // Anti daftar ganda: plat yang masih 'menunggu' tidak boleh masuk antrian lagi.
+      const cek = await tx.get(query(collection(db, 'antrian'), where('plat', '==', plate)));
+      const dup = cek.docs.map(d => d.data()).find(d => d.status === 'menunggu');
+      if(dup) throw new Error('Plat ' + plate + ' masih menunggu di antrian ' + (dup.tipe || '') + ' (No. ' + (dup.noUrut || '?') + ') — tidak perlu mendaftar dua kali.');
       const cntRef = doc(db, 'config', cntNama(tipe));
       const c = await tx.get(cntRef);
       const n = ((c.exists() && Number(c.data().nilai)) || 0) + 1;
@@ -751,9 +791,23 @@ function barisMasuk(x, pos){
   return '<div class="qrow' + (pos === 1 ? ' depan' : '') + '">' +
     '<span class="pos">' + pos + '</span>' +
     '<div class="qmain"><span class="plat">' + esc(x.plat) + (pos === 1 ? '<span class="tag-berikutnya">Berikutnya</span>' : '') + '</span>' +
-    '<span class="qmeta">Didaftarkan ' + jam(x.createdAt) + ' · No. urut asli #' + x.noUrut + '</span></div>' +
+    '<span class="qmeta">Didaftarkan ' + jam(x.createdAt) + '</span></div>' +
     '<div class="qaksi">' + chipTipe(x.tipe) + chipEkspedisi(x.ekspedisi) +
     '<button class="btn btn-primary btn-sm" data-masuk="' + x.id + '"' + (store.config.masukOpen ? '' : ' disabled') + '>MASUK</button></div></div>';
+}
+
+/* Baris unit yang sudah masuk hari ini (bagian paling bawah): tanpa nomor
+   antrian, tombol DAFTAR untuk mengantrekan ulang — sekali klik.            */
+function barisSudahMasuk(x){
+  const ulang = sedangAntre(store.antrian, x.plat);
+  return '<div class="qrow">' +
+    '<span class="pos kosong-pos">' + icon('check') + '</span>' +
+    '<div class="qmain"><span class="plat">' + esc(x.plat) + '</span>' +
+    '<span class="qmeta">Masuk pukul ' + jam(x.enteredAt) + ' · ' + esc(x.ekspedisi) + ' · ' + esc(x.tipe) + '</span></div>' +
+    '<div class="qaksi">' + chipTipe(x.tipe) + chipEkspedisi(x.ekspedisi) + (ulang
+      ? '<span class="chip chip-ok">' + icon('check') + ' Sudah daftar ulang</span>'
+      : '<button class="btn btn-primary btn-sm" data-daftar-ulang="' + x.id + '"' + (store.config.daftarOpen ? '' : ' disabled') + '>DAFTAR</button>') +
+    '</div></div>';
 }
 
 async function prosesMasuk(x, pos){
@@ -817,7 +871,7 @@ function renderSemua(){
         const wa = a.status === 'menunggu' ? 0 : 1;
         const wb = b.status === 'menunggu' ? 0 : 1;
         if(wa !== wb) return wa - wb;
-        if(!wa) return a.noUrut - b.noUrut;
+        if(!wa) return urutFIFO(a,b);
         return (b.enteredAt || b.batalAt || b.createdAt || 0) - (a.enteredAt || a.batalAt || a.createdAt || 0);
       });
       let h = '<div class="grup"><h3 class="grup-h">' + esc(t) + '<span class="cnt">' + grp.length + ' unit</span></h3>';
@@ -838,6 +892,26 @@ function renderSemua(){
   document.getElementById('stMenunggu').textContent = q.length;
   document.getElementById('stMasuk').textContent = store.antrian.filter(x => x.status === 'masuk' && kunciHari(x.enteredAt) === today).length;
   document.getElementById('stDaftar').textContent = store.antrian.filter(x => kunciHari(x.createdAt) === today).length;
+  /* Bagian paling bawah: semua unit yang sudah masuk hari ini — tanpa nomor,
+     tombol DAFTAR untuk mengantrekan ulang sesuai ekspedisi asal unit.       */
+  const ms = masukHariIni(store.antrian, null);
+  const smEl = document.getElementById('sudahMasuk');
+  if(smEl){
+    smEl.innerHTML = ms.length ? ms.map(barisSudahMasuk).join('')
+      : '<div class="kosong">' + icon('inbox') + 'Belum ada unit yang dipanggil masuk hari ini.</div>';
+    smEl.querySelectorAll('[data-daftar-ulang]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const x = store.antrian.find(v => v.id === btn.dataset.daftarUlang);
+        if(!x) return;
+        btn.disabled = true;
+        try{
+          const n = await Backend.daftar(x.plat, x.tipe, x.ekspedisi);
+          toast(x.plat + ' (' + x.ekspedisi + ') terdaftar ulang ke antrian ' + x.tipe + ' — Nomor urut ' + n + ' (posisi paling bawah).', 'ok');
+        }catch(err){ toast(pesanGagal(err), 'err'); btn.disabled = false; }
+      });
+    });
+    document.getElementById('cntSudahMasuk').textContent = ms.length + ' unit';
+  }
 }
 
 function renderConfig(){
