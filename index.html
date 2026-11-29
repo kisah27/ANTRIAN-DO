@@ -243,6 +243,13 @@ h1{font-size:clamp(24px,5vw,34px);font-weight:800;letter-spacing:-.01em;line-hei
 }
 .kosong svg{width:26px;height:26px;opacity:.6}
 
+/* ===== Kartu antrian per tipe (tiga antrian terpisah) ===== */
+.grid-3col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.kartu-tipe{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.kartu-tipe .kt-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kartu-tipe .kt-head .cnt{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--emerald);font-weight:700}
+.kartu-tipe .kosong{padding:20px 10px;font-size:12px}
+
 /* ===== Tabel ===== */
 .tbl-scroll{overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:13px}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
@@ -337,6 +344,7 @@ details.eksp .dalam{padding:4px 16px 14px}
 /* ===== Responsif ===== */
 @media (max-width:760px){
   .grid-2col{grid-template-columns:1fr}
+  .grid-3col{grid-template-columns:1fr}
   .hero-row{flex-direction:column;align-items:flex-start}
   .jam-kotak{align-items:flex-start}
   .qrow{padding:11px 12px;gap:10px}
@@ -358,10 +366,15 @@ details.eksp .dalam{padding:4px 16px 14px}
     <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h14"/><path d="M8 17v-2a5 5 0 1 1 8 0v2h1a3 3 0 0 1 3 3H4a3 3 0 0 1 3-3h1Z"/></svg></span>
     <p class="kicker">Sistem Informasi Gate &mdash; Delivery Order</p>
     <h1>ANTRIAN DO<br>THE UNI VENUS</h1>
-    <p class="hero-sub">Empat ekspedisi mendaftarkan unit ke satu rekap antrian DO, dan hanya <strong>The Uni Venus</strong> yang memberi perintah <strong>MASUK</strong>. Semua aplikasi tampil real-time, tanpa login, dengan mode siang&ndash;malam.</p>
+    <p class="hero-sub">Empat ekspedisi mendaftarkan unit ke <strong>tiga antrian DO yang terpisah per tipe</strong> (CDE / CDD / CDD LONG), dan hanya <strong>The Uni Venus</strong> yang memberi perintah <strong>MASUK</strong>. Semua aplikasi tampil real-time, tanpa login, dengan mode siang&ndash;malam.</p>
     <div class="pill-row" id="pillsPortal"></div>
   </section>
   <div id="bannerKoneksi" class="banner" hidden></div>
+  <section class="statgrid">
+    <div class="stat"><span class="stat-num" id="pTipe0">0</span><span class="stat-lbl">Antrian CDE menunggu</span></div>
+    <div class="stat"><span class="stat-num" id="pTipe1">0</span><span class="stat-lbl">Antrian CDD menunggu</span></div>
+    <div class="stat"><span class="stat-num" id="pTipe2">0</span><span class="stat-lbl">Antrian CDD LONG menunggu</span></div>
+  </section>
   <section class="statgrid">
     <div class="stat"><span class="stat-num" id="pAntrian">0</span><span class="stat-lbl">Antrian aktif menunggu</span></div>
     <div class="stat"><span class="stat-num" id="pMasuk">0</span><span class="stat-lbl">Unit masuk hari ini</span></div>
@@ -499,14 +512,21 @@ function konfirmasi(op){
   });
 }
 
-/* ---------- Helper antrian ---------- */
+/* ---------- Helper antrian (TERPISAH PER TIPE UNIT) ---------- */
 function antrianAktif(arr){
   return arr.filter(x => x.status === 'menunggu').sort((a,b) => a.noUrut - b.noUrut);
 }
+function antrianTipe(arr, tipe){
+  return arr.filter(x => x.status === 'menunggu' && x.tipe === tipe).sort((a,b) => a.noUrut - b.noUrut);
+}
 function posisiDalam(arr, id){
-  const q = antrianAktif(arr);
-  const i = q.findIndex(x => x.id === id);
+  const x = arr.find(v => v.id === id);
+  if(!x || x.status !== 'menunggu') return null;
+  const i = antrianTipe(arr, x.tipe).findIndex(v => v.id === id);
   return i < 0 ? null : (i + 1);
+}
+function cntNama(tipe){
+  return tipe === 'CDD LONG' ? 'counterCDDL' : ('counter' + tipe);
 }
 function chipTipe(t){
   const kelas = t === 'CDE' ? 'ct-cde' : (t === 'CDD' ? 'ct-cdd' : 'ct-cddl');
@@ -534,7 +554,7 @@ const Backend = (() => {
     antrian: [],
     config: { daftarOpen: true, masukOpen: true, updatedAt: null },
     log: [],
-    seq: 0
+    seq: { CDE: 0, CDD: 0, 'CDD LONG': 0 }
   };
   const toStamp = v => (v && typeof v.toDate === 'function') ? v.toDate() : (v instanceof Date ? v : null);
 
@@ -565,9 +585,11 @@ const Backend = (() => {
     const sysRef = doc(db, 'config', 'system');
     const s = await getDoc(sysRef);
     if(!s.exists()) await setDoc(sysRef, { daftarOpen: true, masukOpen: true, updatedAt: serverTimestamp() });
-    const cntRef = doc(db, 'config', 'counter');
-    const c = await getDoc(cntRef);
-    if(!c.exists()) await setDoc(cntRef, { nilai: 0 });
+    for(const t of TIPE_UNIT){
+      const cntRef = doc(db, 'config', cntNama(t));
+      const c = await getDoc(cntRef);
+      if(!c.exists()) await setDoc(cntRef, { nilai: 0 });
+    }
   }
 
   function pasangListener(){
@@ -608,8 +630,8 @@ const Backend = (() => {
   async function daftar(plate, tipe, ekspedisi){
     if(mode === 'demo'){
       if(!store.config.daftarOpen) throw new Error('Pendaftaran sedang DITUTUP oleh Admin.');
-      store.seq = (store.seq || 0) + 1;
-      const item = { id:'u' + Date.now() + Math.random().toString(16).slice(2,6), plat:plate, tipe, ekspedisi, noUrut: store.seq, status:'menunggu', createdAt:new Date(), enteredAt:null, batalAt:null, batalAlasan:'' };
+      store.seq[tipe] = (store.seq[tipe] || 0) + 1;
+      const item = { id:'u' + Date.now() + Math.random().toString(16).slice(2,6), plat:plate, tipe, ekspedisi, noUrut: store.seq[tipe], status:'menunggu', createdAt:new Date(), enteredAt:null, batalAt:null, batalAlasan:'' };
       store.antrian.push(item);
       store.antrian.sort((a,b) => a.noUrut - b.noUrut);
       emit('antrian');
@@ -617,7 +639,7 @@ const Backend = (() => {
     }
     const { runTransaction, doc, collection, serverTimestamp } = fs;
     return runTransaction(db, async tx => {
-      const cntRef = doc(db, 'config', 'counter');
+      const cntRef = doc(db, 'config', cntNama(tipe));
       const c = await tx.get(cntRef);
       const n = ((c.exists() && Number(c.data().nilai)) || 0) + 1;
       tx.set(cntRef, { nilai: n });
@@ -747,6 +769,10 @@ function renderSemua(){
   const q = antrianAktif(store.antrian);
   const today = kunciHari(new Date());
   document.getElementById('pAntrian').textContent = q.length;
+  TIPE_UNIT.forEach((t, i) => {
+    const el = document.getElementById('pTipe' + i);
+    if(el) el.textContent = antrianTipe(store.antrian, t).length;
+  });
   document.getElementById('pMasuk').textContent = store.antrian.filter(x => x.status === 'masuk' && kunciHari(x.enteredAt) === today).length;
   document.getElementById('pDaftar').textContent = store.antrian.filter(x => kunciHari(x.createdAt) === today).length;
 }
