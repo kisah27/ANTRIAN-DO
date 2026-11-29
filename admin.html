@@ -566,12 +566,22 @@ function konfirmasi(op){
   });
 }
 
-/* ---------- Helper antrian (TERPISAH PER TIPE UNIT) ---------- */
+/* ---------- Helper antrian (TERPISAH PER TIPE, urutan FIFO waktu daftar) ----------
+   Urutan antrian dihitung dari WAKTU PENDAFTARAN (createdAt), bukan dari nomor.
+   Alasan: entri lama (sebelum pemisahan per tipe) memakai nomor counter gabungan;
+   bila diurutkan per nomor, unit baru (nomor 1) salah naik ke atas unit lama yang
+   mendaftar lebih dulu. FIFO berdasarkan waktu selalu menghasilkan urutan benar. */
+function urutFIFO(a,b){
+  const ta = a.createdAt ? a.createdAt.getTime() : 0;
+  const tb = b.createdAt ? b.createdAt.getTime() : 0;
+  if(ta !== tb) return ta - tb;
+  return a.noUrut - b.noUrut;
+}
 function antrianAktif(arr){
-  return arr.filter(x => x.status === 'menunggu').sort((a,b) => a.noUrut - b.noUrut);
+  return arr.filter(x => x.status === 'menunggu').sort(urutFIFO);
 }
 function antrianTipe(arr, tipe){
-  return arr.filter(x => x.status === 'menunggu' && x.tipe === tipe).sort((a,b) => a.noUrut - b.noUrut);
+  return arr.filter(x => x.status === 'menunggu' && x.tipe === tipe).sort(urutFIFO);
 }
 function posisiDalam(arr, id){
   const x = arr.find(v => v.id === id);
@@ -595,6 +605,25 @@ function statusChip(x, pos){
   if(x.status === 'menunggu') return '<span class="chip chip-ok">' + icon('clock') + ' Menunggu · No. ' + (pos || '?') + '</span>';
   if(x.status === 'masuk') return '<span class="chip chip-info">' + icon('check') + ' Masuk · ' + jam(x.enteredAt) + '</span>';
   return '<span class="chip chip-err">' + icon('x') + ' Dibatalkan · ' + jam(x.batalAt) + '</span>';
+}
+
+/* ---------- Unit yang sudah MASUK hari ini (bagian paling bawah, tanpa nomor) ----------
+   Satu baris terkini per plat (bila unit masuk → daftar ulang → masuk lagi, baris
+   lama digantikan). Diurut dari yang terakhir masuk. Bila eksp diberikan, hanya
+   unit ekspedisi itu.                                                      */
+function masukHariIni(arr, eksp){
+  const today = kunciHari(new Date());
+  const terkini = {};
+  arr.forEach(x => {
+    if(x.status !== 'masuk' || kunciHari(x.enteredAt) !== today) return;
+    if(eksp && x.ekspedisi !== eksp) return;
+    if(!terkini[x.plat] || (x.enteredAt || 0) > (terkini[x.plat].enteredAt || 0)) terkini[x.plat] = x;
+  });
+  return Object.keys(terkini).map(k => terkini[k]).sort((a,b) => (b.enteredAt || 0) - (a.enteredAt || 0));
+}
+/* Apakah plat ini sedang memegang nomor antrian (status menunggu)? */
+function sedangAntre(arr, plat){
+  return arr.some(w => w.plat === plat && w.status === 'menunggu');
 }
 
 /* ---------- Backend (Firebase live + mode demo file://) ---------- */
@@ -684,6 +713,8 @@ const Backend = (() => {
   async function daftar(plate, tipe, ekspedisi){
     if(mode === 'demo'){
       if(!store.config.daftarOpen) throw new Error('Pendaftaran sedang DITUTUP oleh Admin.');
+      const dup = store.antrian.find(x => x.status === 'menunggu' && x.plat === plate);
+      if(dup) throw new Error('Plat ' + plate + ' masih menunggu di antrian ' + dup.tipe + ' (No. ' + dup.noUrut + ') — tidak perlu mendaftar dua kali.');
       store.seq[tipe] = (store.seq[tipe] || 0) + 1;
       const item = { id:'u' + Date.now() + Math.random().toString(16).slice(2,6), plat:plate, tipe, ekspedisi, noUrut: store.seq[tipe], status:'menunggu', createdAt:new Date(), enteredAt:null, batalAt:null, batalAlasan:'' };
       store.antrian.push(item);
@@ -691,8 +722,12 @@ const Backend = (() => {
       emit('antrian');
       return item.noUrut;
     }
-    const { runTransaction, doc, collection, serverTimestamp } = fs;
+    const { runTransaction, doc, collection, serverTimestamp, query, where } = fs;
     return runTransaction(db, async tx => {
+      // Anti daftar ganda: plat yang masih 'menunggu' tidak boleh masuk antrian lagi.
+      const cek = await tx.get(query(collection(db, 'antrian'), where('plat', '==', plate)));
+      const dup = cek.docs.map(d => d.data()).find(d => d.status === 'menunggu');
+      if(dup) throw new Error('Plat ' + plate + ' masih menunggu di antrian ' + (dup.tipe || '') + ' (No. ' + (dup.noUrut || '?') + ') — tidak perlu mendaftar dua kali.');
       const cntRef = doc(db, 'config', cntNama(tipe));
       const c = await tx.get(cntRef);
       const n = ((c.exists() && Number(c.data().nilai)) || 0) + 1;
@@ -831,7 +866,7 @@ function barisAdmin(x, pos){
   return '<div class="qrow' + (pos === 1 ? ' depan' : '') + '">' +
     '<span class="pos">' + pos + '</span>' +
     '<div class="qmain"><span class="plat">' + esc(x.plat) + '</span>' +
-    '<span class="qmeta">Didaftarkan ' + jam(x.createdAt) + ' · No. urut asli #' + x.noUrut + '</span></div>' +
+    '<span class="qmeta">Didaftarkan ' + jam(x.createdAt) + '</span></div>' +
     '<div class="qaksi">' + chipTipe(x.tipe) + chipEkspedisi(x.ekspedisi) +
     '<button class="btn btn-danger btn-sm" data-batal="' + x.id + '">Batalkan</button></div></div>';
 }
