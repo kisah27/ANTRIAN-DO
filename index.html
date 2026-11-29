@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16336e">
+<title>ANTRIAN DO — Beranda</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316336e'/><text x='16' y='21' font-size='13' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>DO</text></svg>">
+<style>:root{--navy:#16336e;--navy-d:#0f2554;--ink:#1e293b;--mut:#64748b;--line:#e2e8f0;
+  --bg:#f4f6fb;--card:#ffffff;--blue:#1d4ed8;--teal:#0f766e;--violet:#6d28d9;--orange:#c2410c}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding:14px clamp(10px,3vw,20px) 30px}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.topbar{max-width:1060px;margin:0 auto;padding:10px clamp(10px,3vw,20px);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--navy);letter-spacing:.06em;font-size:16px}
+.sub{font-size:12px;color:var(--mut)}
+.topright{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.homelink{font-size:13px;color:var(--navy);text-decoration:none;font-weight:600}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.load{background:#e2e8f0;color:#475569}
+.pill.ok{background:#dcfce7;color:#166534}
+.pill.demo{background:#fef3c7;color:#92400e}
+.pill.err{background:#fee2e2;color:#b91c1c}
+.banner{border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:600;margin-top:14px}
+.banner.warn{background:#fef9c3;border:1px solid #fde047;color:#713f12}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:16px clamp(12px,2.5vw,20px);margin:14px 0;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.cardhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h1{color:var(--navy);font-size:clamp(19px,4.5vw,28px);margin:0 0 8px;line-height:1.25}
+h2{color:var(--navy);font-size:clamp(15px,2.6vw,18px);margin:0}
+h3{color:var(--navy);margin:0 0 6px}
+.hint{color:var(--mut);font-size:13.5px;margin:8px 0 0}
+.note{font-size:13.5px;color:#334155;background:#f8fafc}
+.formrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#475569}
+.grow{flex:1 1 200px;min-width:170px}
+input,select{font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #cbd5e1;
+  border-radius:10px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,51,110,.12)}
+#inNopol,.adm-nopol,#edNopol{text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;
+  border-radius:10px;padding:10px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  text-decoration:none;letter-spacing:.02em}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--navy);color:#fff}.btn.primary:hover{background:var(--navy-d)}
+.btn.big{padding:13px 24px;font-size:15px}
+.btn.success{background:#15803d;color:#fff}.btn.success:hover{background:#166534}
+.btn.warn{background:#b45309;color:#fff}.btn.warn:hover{background:#92400e}
+.btn.danger{background:#b91c1c;color:#fff}.btn.danger:hover{background:#991b1b}
+.btn.ghost{background:#fff;color:#334155;border:1.5px solid #cbd5e1}
+.btn.ghost:hover{background:#f1f5f9}
+.btn.mini{padding:6px 10px;font-size:12px;border-radius:8px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #eef2f7;flex-wrap:wrap}
+.row:last-child{border-bottom:none}
+.rowmain{display:flex;align-items:center;gap:8px;flex:1 1 160px;min-width:0;flex-wrap:wrap}
+.no{min-width:30px;font-weight:800;color:var(--navy);font-size:15px}
+.nopol{font-weight:800;font-size:clamp(15px,2.6vw,18px);letter-spacing:.04em}
+.tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.03em;white-space:nowrap}
+.tag0{background:#e2e8f0;color:#334155}
+.tag1{background:#dbeafe;color:var(--blue)}
+.tag2{background:#ccfbf1;color:var(--teal)}
+.tag3{background:#ede9fe;color:var(--violet)}
+.tag4{background:#ffedd5;color:var(--orange)}
+.tag.unit{background:#f1f5f9;color:#475569}
+.tm{color:var(--mut);font-size:12px}
+.rowbtns{display:flex;gap:6px;margin-left:auto;flex-shrink:0}
+.empty{color:#94a3b8;font-style:italic;padding:12px 4px;font-size:14px}
+.chip{background:#eef2ff;color:var(--navy);border-radius:999px;padding:3px 10px;
+  font-size:12px;font-weight:800;white-space:nowrap}
+.unitblock{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+.unithead{background:#f8fafc;padding:9px 12px;font-weight:800;color:var(--navy);font-size:13.5px;
+  border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.unitblock .row{padding:10px 12px}
+.rekap{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px;margin:0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;
+  color:#0f172a;white-space:pre-wrap;overflow-x:auto;overflow-wrap:break-word}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;
+  justify-content:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:14px;padding:20px;max-width:430px;width:100%;
+  box-shadow:0 20px 50px rgba(15,23,42,.25)}
+.modal .fld{margin:10px 0}
+.modalbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.err{color:#b91c1c;font-size:13px;font-weight:600;margin-top:8px}
+.cmsg{white-space:pre-wrap;font-size:14.5px;margin:8px 0 0}
+#toastHost{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;
+  flex-direction:column;gap:8px;z-index:60;align-items:center;pointer-events:none}
+.toast{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;
+  font-weight:600;opacity:0;transform:translateY(10px);transition:all .25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{background:#b91c1c}
+.overlay input{margin-top:6px}
+details.card>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}
+.appcard{display:block;background:#fff;border:1.5px solid var(--line);border-radius:14px;
+  padding:18px;text-decoration:none;color:inherit;transition:all .15s}
+.appcard:hover{border-color:var(--navy);box-shadow:0 6px 16px rgba(22,51,110,.10);transform:translateY(-1px)}
+.appname{font-weight:800;color:var(--navy);font-size:16px;margin-bottom:4px}
+.appdesc{font-size:13px;color:var(--mut)}
+.appicon{font-size:22px;margin-bottom:8px}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:10px 16px 26px}
+@media (max-width:640px){
+  .card{padding:14px 12px}
+  .rowbtns{width:100%;margin-left:0;justify-content:flex-end}
+  .formrow .fld{width:100%}
+  .btn.big{width:100%}
+}</style>
+</head>
+<body>
+<header class="top"><div class="topbar">
+  <div><div class="brand">ANTRIAN DO</div><div class="sub">KONTRAK SDD &bull; THE UNI VENUS</div></div>
+  <div class="topright">
+    <a class="homelink" href="index.html">&#8592; Beranda</a>
+    <a class="btn mini ghost" href="https://wa.me/6281234567890?text=Halo%20admin%20ANTRIAN%20DO%20KONTRAK%20SDD%2C%20saya%20butuh%20bantuan." target="_blank" rel="noopener">WA Admin</a>
+    
+  </div>
+</div></header>
+<div class="wrap">
+<div id="demoBanner" class="banner warn" hidden></div>
+<main>
+<section class="card">
+  <h1>ANTRIAN DO KONTRAK SDD</h1>
+  <p class="hint">Sistem antrian DO bersama THE UNI VENUS untuk ekspedisi SMJ, PSU, SANTIKA, dan MITRA. Pilih aplikasi sesuai peran Anda — semua aplikasi saling tersinkron otomatis lewat Firebase.</p>
+</section>
+<div class="grid">
+  <a class="appcard" href="the-uni-venus.html"><div class="appicon">&#128203;</div><div class="appname">THE UNI VENUS</div><div class="appdesc">Rekap antrian gabungan seluruh ekspedisi + tombol MASUK (PIN admin)</div></a>
+  <a class="appcard" href="admin.html"><div class="appicon">&#128736;&#65039;</div><div class="appname">ADMIN</div><div class="appdesc">Kelola semua antrian: tambah, undo, edit, hapus, MASUK, riwayat (PIN admin)</div></a>
+  <a class="appcard" href="ekspedisi-smj.html"><div class="appicon">&#128666;</div><div class="appname">SMJ</div><div class="appdesc">Daftar antrian DO ekspedisi SMJ</div></a>
+  <a class="appcard" href="ekspedisi-psu.html"><div class="appicon">&#128666;</div><div class="appname">PSU</div><div class="appdesc">Daftar antrian DO ekspedisi PSU</div></a>
+  <a class="appcard" href="ekspedisi-santika.html"><div class="appicon">&#128666;</div><div class="appname">SANTIKA</div><div class="appdesc">Daftar antrian DO ekspedisi SANTIKA</div></a>
+  <a class="appcard" href="ekspedisi-mitra.html"><div class="appicon">&#128666;</div><div class="appname">MITRA</div><div class="appdesc">Daftar antrian DO ekspedisi MITRA</div></a>
+</div>
+<section class="card note"><b>Coba tanpa data:</b> tambahkan <code>?demo=1</code> pada alamat (contoh: <code>the-uni-venus.html?demo=1</code>) untuk melihat MODE CONTOH. Panduan pemasangan lengkap ada di <code>README.md</code>.</section>
+</main>
+</div>
+<footer>ANTRIAN DO KONTRAK SDD &bull; THE UNI VENUS &bull; Sinkron real-time via Firebase</footer>
+</body>
+</html>
