@@ -243,6 +243,13 @@ h1{font-size:clamp(24px,5vw,34px);font-weight:800;letter-spacing:-.01em;line-hei
 }
 .kosong svg{width:26px;height:26px;opacity:.6}
 
+/* ===== Kartu antrian per tipe (tiga antrian terpisah) ===== */
+.grid-3col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.kartu-tipe{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.kartu-tipe .kt-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kartu-tipe .kt-head .cnt{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--emerald);font-weight:700}
+.kartu-tipe .kosong{padding:20px 10px;font-size:12px}
+
 /* ===== Tabel ===== */
 .tbl-scroll{overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:13px}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
@@ -337,6 +344,7 @@ details.eksp .dalam{padding:4px 16px 14px}
 /* ===== Responsif ===== */
 @media (max-width:760px){
   .grid-2col{grid-template-columns:1fr}
+  .grid-3col{grid-template-columns:1fr}
   .hero-row{flex-direction:column;align-items:flex-start}
   .jam-kotak{align-items:flex-start}
   .qrow{padding:11px 12px;gap:10px}
@@ -358,7 +366,7 @@ details.eksp .dalam{padding:4px 16px 14px}
     <div>
       <p class="kicker">Pusat Pemantauan &amp; Kendali</p>
       <h1>Admin &mdash; Monitoring &amp; Kontrol Akses</h1>
-      <p class="lede">Pantau seluruh antrian DO dari semua ekspedisi, buka/tutup akses pendaftaran dan perintah MASUK, batalkan entri yang salah, serta lihat rekap, riwayat, dan log sistem.</p>
+      <p class="lede">Pantau seluruh antrian DO &mdash; terpisah per tipe (CDE / CDD / CDD LONG) &mdash; dari semua ekspedisi, buka/tutup akses pendaftaran dan perintah MASUK, batalkan entri yang salah, serta lihat rekap, riwayat, dan log sistem.</p>
     </div>
     <div class="jam-kotak"><span class="jam" id="jamLive">--:--:--</span><span class="jam-tgl" id="tglLive">&mdash;</span></div>
   </section>
@@ -401,7 +409,7 @@ details.eksp .dalam{padding:4px 16px 14px}
       </div>
     </div>
     <div id="daftarAntrian"></div>
-    <p class="hint hint-foot">Tombol <strong>Batalkan</strong> hanya untuk entri yang salah &mdash; aksi tercatat otomatis di Log Sistem dan nomor di bawahnya naik otomatis.</p>
+    <p class="hint hint-foot">Tombol <strong>Batalkan</strong> hanya untuk entri yang salah &mdash; aksi tercatat otomatis di Log Sistem dan nomor di bawahnya naik otomatis dalam antrian tipenya.</p>
   </section>
   <section class="grid-2col">
     <div class="card">
@@ -558,14 +566,21 @@ function konfirmasi(op){
   });
 }
 
-/* ---------- Helper antrian ---------- */
+/* ---------- Helper antrian (TERPISAH PER TIPE UNIT) ---------- */
 function antrianAktif(arr){
   return arr.filter(x => x.status === 'menunggu').sort((a,b) => a.noUrut - b.noUrut);
 }
+function antrianTipe(arr, tipe){
+  return arr.filter(x => x.status === 'menunggu' && x.tipe === tipe).sort((a,b) => a.noUrut - b.noUrut);
+}
 function posisiDalam(arr, id){
-  const q = antrianAktif(arr);
-  const i = q.findIndex(x => x.id === id);
+  const x = arr.find(v => v.id === id);
+  if(!x || x.status !== 'menunggu') return null;
+  const i = antrianTipe(arr, x.tipe).findIndex(v => v.id === id);
   return i < 0 ? null : (i + 1);
+}
+function cntNama(tipe){
+  return tipe === 'CDD LONG' ? 'counterCDDL' : ('counter' + tipe);
 }
 function chipTipe(t){
   const kelas = t === 'CDE' ? 'ct-cde' : (t === 'CDD' ? 'ct-cdd' : 'ct-cddl');
@@ -593,7 +608,7 @@ const Backend = (() => {
     antrian: [],
     config: { daftarOpen: true, masukOpen: true, updatedAt: null },
     log: [],
-    seq: 0
+    seq: { CDE: 0, CDD: 0, 'CDD LONG': 0 }
   };
   const toStamp = v => (v && typeof v.toDate === 'function') ? v.toDate() : (v instanceof Date ? v : null);
 
@@ -624,9 +639,11 @@ const Backend = (() => {
     const sysRef = doc(db, 'config', 'system');
     const s = await getDoc(sysRef);
     if(!s.exists()) await setDoc(sysRef, { daftarOpen: true, masukOpen: true, updatedAt: serverTimestamp() });
-    const cntRef = doc(db, 'config', 'counter');
-    const c = await getDoc(cntRef);
-    if(!c.exists()) await setDoc(cntRef, { nilai: 0 });
+    for(const t of TIPE_UNIT){
+      const cntRef = doc(db, 'config', cntNama(t));
+      const c = await getDoc(cntRef);
+      if(!c.exists()) await setDoc(cntRef, { nilai: 0 });
+    }
   }
 
   function pasangListener(){
@@ -667,8 +684,8 @@ const Backend = (() => {
   async function daftar(plate, tipe, ekspedisi){
     if(mode === 'demo'){
       if(!store.config.daftarOpen) throw new Error('Pendaftaran sedang DITUTUP oleh Admin.');
-      store.seq = (store.seq || 0) + 1;
-      const item = { id:'u' + Date.now() + Math.random().toString(16).slice(2,6), plat:plate, tipe, ekspedisi, noUrut: store.seq, status:'menunggu', createdAt:new Date(), enteredAt:null, batalAt:null, batalAlasan:'' };
+      store.seq[tipe] = (store.seq[tipe] || 0) + 1;
+      const item = { id:'u' + Date.now() + Math.random().toString(16).slice(2,6), plat:plate, tipe, ekspedisi, noUrut: store.seq[tipe], status:'menunggu', createdAt:new Date(), enteredAt:null, batalAt:null, batalAlasan:'' };
       store.antrian.push(item);
       store.antrian.sort((a,b) => a.noUrut - b.noUrut);
       emit('antrian');
@@ -676,7 +693,7 @@ const Backend = (() => {
     }
     const { runTransaction, doc, collection, serverTimestamp } = fs;
     return runTransaction(db, async tx => {
-      const cntRef = doc(db, 'config', 'counter');
+      const cntRef = doc(db, 'config', cntNama(tipe));
       const c = await tx.get(cntRef);
       const n = ((c.exists() && Number(c.data().nilai)) || 0) + 1;
       tx.set(cntRef, { nilai: n });
@@ -799,7 +816,7 @@ document.querySelectorAll('#fTipe .chip-f').forEach(c => c.addEventListener('cli
 async function batalkanUnit(x){
   const alasan = await konfirmasi({
     judul: 'Batalkan Entri',
-    pesan: 'Batalkan <strong class="mono">' + esc(x.plat) + '</strong> (' + esc(x.ekspedisi) + ' · ' + esc(x.tipe) + ') dari antrian? Unit hilang dari daftar, nomor di bawahnya naik otomatis, dan aksi ini tercatat di Log Sistem.',
+    pesan: 'Batalkan <strong class="mono">' + esc(x.plat) + '</strong> (' + esc(x.ekspedisi) + ' · ' + esc(x.tipe) + ') dari antrian ' + esc(x.tipe) + '? Unit hilang dari daftar, nomor di bawahnya naik otomatis (dalam antrian tipenya), dan aksi ini tercatat di Log Sistem.',
     teksOk: 'YA — BATALKAN', bahaya: true,
     inputLabel: 'Alasan pembatalan (opsional)', inputPlaceholder: 'Contoh: salah input plat'
   });
@@ -822,16 +839,24 @@ function barisAdmin(x, pos){
 function renderSemua(){
   const q = antrianAktif(store.antrian);
   const today = kunciHari(new Date());
-  const tampil = q.map((x, i) => ({ x: x, pos: i + 1 })).filter(o =>
-    (fEksp === 'SEMUA' || o.x.ekspedisi === fEksp) &&
-    (fTipe === 'SEMUA' || o.x.tipe === fTipe) &&
-    (!fCari || o.x.plat.indexOf(fCari) >= 0)
-  );
   const g = document.getElementById('daftarAntrian');
-  g.innerHTML = !q.length ? '<div class="kosong">' + icon('inbox') + 'Antrian DO kosong — belum ada pendaftaran.</div>'
-    : (!tampil.length ? '<div class="kosong">' + icon('search') + 'Tidak ada unit yang cocok dengan filter.</div>'
-    : tampil.map(o => barisAdmin(o.x, o.pos)).join(''));
-  document.getElementById('cntAntrian').textContent = q.length + ' unit menunggu';
+  const tipeTampil = TIPE_UNIT.filter(t => fTipe === 'SEMUA' || fTipe === t);
+  let gh = '';
+  tipeTampil.forEach(t => {
+    const qt = antrianTipe(store.antrian, t);
+    const tampil = qt.filter(x =>
+      (fEksp === 'SEMUA' || x.ekspedisi === fEksp) &&
+      (!fCari || x.plat.indexOf(fCari) >= 0));
+    gh += '<div class="grup"><h3 class="grup-h">Antrian ' + esc(t) + '<span class="cnt">' + qt.length + ' menunggu</span></h3>';
+    gh += !qt.length
+      ? '<div class="kosong">' + icon('inbox') + 'Antrian ' + esc(t) + ' kosong — belum ada pendaftaran.</div>'
+      : (!tampil.length
+        ? '<div class="kosong">' + icon('search') + 'Tidak ada unit tipe ' + esc(t) + ' yang cocok dengan filter.</div>'
+        : tampil.map(x => barisAdmin(x, qt.indexOf(x) + 1)).join(''));
+    gh += '</div>';
+  });
+  g.innerHTML = gh;
+  document.getElementById('cntAntrian').textContent = q.length + ' menunggu · 3 antrian terpisah';
   g.querySelectorAll('[data-batal]').forEach(btn => btn.addEventListener('click', () => {
     const x = q.find(v => v.id === btn.dataset.batal);
     if(x) batalkanUnit(x);
