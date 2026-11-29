@@ -1,617 +1,916 @@
-<!doctype html>
-<html lang="id">
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#16336e">
-<title>ANTRIAN DO — ADMIN</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316336e'/><text x='16' y='21' font-size='13' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>DO</text></svg>">
-<style>:root{--navy:#16336e;--navy-d:#0f2554;--ink:#1e293b;--mut:#64748b;--line:#e2e8f0;
-  --bg:#f4f6fb;--card:#ffffff;--blue:#1d4ed8;--teal:#0f766e;--violet:#6d28d9;--orange:#c2410c}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5}
-.wrap{max-width:1060px;margin:0 auto;padding:14px clamp(10px,3vw,20px) 30px}
-.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
-.topbar{max-width:1060px;margin:0 auto;padding:10px clamp(10px,3vw,20px);
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.brand{font-weight:800;color:var(--navy);letter-spacing:.06em;font-size:16px}
-.sub{font-size:12px;color:var(--mut)}
-.topright{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.homelink{font-size:13px;color:var(--navy);text-decoration:none;font-weight:600}
-.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
-.pill.load{background:#e2e8f0;color:#475569}
-.pill.ok{background:#dcfce7;color:#166534}
-.pill.demo{background:#fef3c7;color:#92400e}
-.pill.err{background:#fee2e2;color:#b91c1c}
-.banner{border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:600;margin-top:14px}
-.banner.warn{background:#fef9c3;border:1px solid #fde047;color:#713f12}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
-  padding:16px clamp(12px,2.5vw,20px);margin:14px 0;box-shadow:0 1px 2px rgba(15,23,42,.05)}
-.cardhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-h1{color:var(--navy);font-size:clamp(19px,4.5vw,28px);margin:0 0 8px;line-height:1.25}
-h2{color:var(--navy);font-size:clamp(15px,2.6vw,18px);margin:0}
-h3{color:var(--navy);margin:0 0 6px}
-.hint{color:var(--mut);font-size:13.5px;margin:8px 0 0}
-.note{font-size:13.5px;color:#334155;background:#f8fafc}
-.formrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
-.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#475569}
-.grow{flex:1 1 200px;min-width:170px}
-input,select{font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #cbd5e1;
-  border-radius:10px;background:#fff;color:var(--ink);width:100%}
-input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,51,110,.12)}
-#inNopol,.adm-nopol,#edNopol{text-transform:uppercase;font-weight:700;letter-spacing:.04em}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;
-  border-radius:10px;padding:10px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;
-  text-decoration:none;letter-spacing:.02em}
-.btn:active{transform:scale(.98)}
-.btn.primary{background:var(--navy);color:#fff}.btn.primary:hover{background:var(--navy-d)}
-.btn.big{padding:13px 24px;font-size:15px}
-.btn.success{background:#15803d;color:#fff}.btn.success:hover{background:#166534}
-.btn.warn{background:#b45309;color:#fff}.btn.warn:hover{background:#92400e}
-.btn.danger{background:#b91c1c;color:#fff}.btn.danger:hover{background:#991b1b}
-.btn.ghost{background:#fff;color:#334155;border:1.5px solid #cbd5e1}
-.btn.ghost:hover{background:#f1f5f9}
-.btn.mini{padding:6px 10px;font-size:12px;border-radius:8px}
-.row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #eef2f7;flex-wrap:wrap}
-.row:last-child{border-bottom:none}
-.rowmain{display:flex;align-items:center;gap:8px;flex:1 1 160px;min-width:0;flex-wrap:wrap}
-.no{min-width:30px;font-weight:800;color:var(--navy);font-size:15px}
-.nopol{font-weight:800;font-size:clamp(15px,2.6vw,18px);letter-spacing:.04em}
-.tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.03em;white-space:nowrap}
-.tag0{background:#e2e8f0;color:#334155}
-.tag1{background:#dbeafe;color:var(--blue)}
-.tag2{background:#ccfbf1;color:var(--teal)}
-.tag3{background:#ede9fe;color:var(--violet)}
-.tag4{background:#ffedd5;color:var(--orange)}
-.tag.unit{background:#f1f5f9;color:#475569}
-.tm{color:var(--mut);font-size:12px}
-.rowbtns{display:flex;gap:6px;margin-left:auto;flex-shrink:0}
-.empty{color:#94a3b8;font-style:italic;padding:12px 4px;font-size:14px}
-.chip{background:#eef2ff;color:var(--navy);border-radius:999px;padding:3px 10px;
-  font-size:12px;font-weight:800;white-space:nowrap}
-.unitblock{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
-.unithead{background:#f8fafc;padding:9px 12px;font-weight:800;color:var(--navy);font-size:13.5px;
-  border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
-.unitblock .row{padding:10px 12px}
-.rekap{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px;margin:0;
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;
-  color:#0f172a;white-space:pre-wrap;overflow-x:auto;overflow-wrap:break-word}
-.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;
-  justify-content:center;z-index:50;padding:16px}
-.modal{background:#fff;border-radius:14px;padding:20px;max-width:430px;width:100%;
-  box-shadow:0 20px 50px rgba(15,23,42,.25)}
-.modal .fld{margin:10px 0}
-.modalbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-.err{color:#b91c1c;font-size:13px;font-weight:600;margin-top:8px}
-.cmsg{white-space:pre-wrap;font-size:14.5px;margin:8px 0 0}
-#toastHost{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;
-  flex-direction:column;gap:8px;z-index:60;align-items:center;pointer-events:none}
-.toast{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;
-  font-weight:600;opacity:0;transform:translateY(10px);transition:all .25s;max-width:90vw;text-align:center}
+<title>Admin — Monitoring & Kontrol Akses · ANTRIAN DO THE UNI VENUS</title>
+<meta name="description" content="Aplikasi Admin: monitoring antrian DO semua ekspedisi, kontrol akses pendaftaran & MASUK, pembatalan entri, rekap, riwayat, dan log sistem.">
+<meta name="theme-color" content="#059669">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Cpath d='M18 14h28v20h-12l7 14h-7l-7-14h-9z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('uv-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<style>
+
+:root{
+  --bg:#f2f6f4; --bg2:#e8efeb; --surface:#ffffff; --surface2:#f7faf8;
+  --text:#0f172a; --muted:#5b6b7b; --border:#dbe6e0; --field:#ffffff;
+  --bar:rgba(255,255,255,.82);
+  --emerald:#059669; --emerald-strong:#047857; --emerald-soft:rgba(5,150,105,.09); --emerald-line:rgba(5,150,105,.38);
+  --btn1:#059669; --btn2:#0d9488;
+  --danger:#dc2626; --danger-soft:rgba(220,38,38,.08);
+  --warn:#b45309; --warn-soft:rgba(217,119,6,.10);
+  --info:#2563eb; --info-soft:rgba(37,99,235,.08);
+  --sky:#0369a1; --sky-soft:rgba(2,132,199,.10);
+  --violet:#6d28d9; --violet-soft:rgba(124,58,237,.10);
+  --rose:#be123c; --rose-soft:rgba(225,29,72,.09);
+  --amber:#92400e; --amber-soft:rgba(217,119,6,.12);
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 10px 28px -14px rgba(15,23,42,.16);
+  --radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#0a0f1c; --bg2:#0c1222; --surface:#111a2c; --surface2:#0e1728;
+  --text:#e6edf6; --muted:#93a5b7; --border:#233047; --field:#0d1626;
+  --bar:rgba(10,15,28,.78);
+  --emerald:#34d399; --emerald-strong:#6ee7b7; --emerald-soft:rgba(52,211,153,.13); --emerald-line:rgba(52,211,153,.42);
+  --danger:#f87171; --danger-soft:rgba(248,113,113,.13);
+  --warn:#fbbf24; --warn-soft:rgba(251,191,36,.12);
+  --info:#60a5fa; --info-soft:rgba(96,165,250,.13);
+  --sky:#38bdf8; --sky-soft:rgba(56,189,248,.14);
+  --violet:#a78bfa; --violet-soft:rgba(167,139,250,.14);
+  --rose:#fb7185; --rose-soft:rgba(251,113,133,.13);
+  --amber:#fbbf24; --amber-soft:rgba(251,191,36,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 12px 32px -14px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  color:var(--text); min-height:100vh; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+a{color:inherit}
+::selection{background:var(--emerald);color:#fff}
+:focus-visible{outline:2px solid var(--emerald);outline-offset:2px;border-radius:6px}
+
+/* ===== Topbar ===== */
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:10px clamp(14px,3vw,28px);background:var(--bar);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--btn1),var(--btn2));box-shadow:0 6px 16px -6px rgba(5,150,105,.55);
+}
+.logo svg{width:23px;height:23px}
+.brand-txt{display:flex;flex-direction:column;min-width:0}
+.brand-kicker{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--emerald)}
+.brand-name{font-size:clamp(14px,2.4vw,17px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-aksi{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.icon-btn{
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);
+  color:var(--text);display:grid;place-items:center;cursor:pointer;transition:all .15s ease;
+}
+.icon-btn:hover{background:var(--emerald-soft);border-color:var(--emerald-line);color:var(--emerald)}
+.icon-btn svg{width:19px;height:19px}
+[data-theme="light"] .ic-moon{display:block}[data-theme="light"] .ic-sun{display:none}
+[data-theme="dark"] .ic-moon{display:none}[data-theme="dark"] .ic-sun{display:block}
+
+/* ===== Pill & chip ===== */
+.pill{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--border);
+  background:var(--surface2);color:var(--muted);white-space:nowrap;
+}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.pill.on{color:var(--emerald-strong);background:var(--emerald-soft);border-color:var(--emerald-line)}
+.pill.on .dot{background:var(--emerald);box-shadow:0 0 0 3px var(--emerald-soft)}
+.pill.off{color:var(--danger);background:var(--danger-soft);border-color:rgba(220,38,38,.3)}
+.pill.off .dot{background:var(--danger)}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
+  font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;
+  background:var(--surface2);color:var(--muted);border:1px solid var(--border);
+}
+.chip svg{width:11px;height:11px}
+.ct-cde{color:var(--sky);background:var(--sky-soft);border-color:transparent}
+.ct-cdd{color:var(--violet);background:var(--violet-soft);border-color:transparent}
+.ct-cddl{color:var(--amber);background:var(--amber-soft);border-color:transparent}
+.ce-smj{color:var(--emerald-strong);background:var(--emerald-soft);border-color:transparent}
+.ce-mitra{color:var(--sky);background:var(--sky-soft);border-color:transparent}
+.ce-psu{color:var(--violet);background:var(--violet-soft);border-color:transparent}
+.ce-santika{color:var(--rose);background:var(--rose-soft);border-color:transparent}
+.ce-uv{color:var(--amber);background:var(--amber-soft);border-color:transparent}
+.chip-ok{color:var(--emerald-strong);background:var(--emerald-soft);border-color:transparent}
+.chip-err{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+.chip-info{color:var(--info);background:var(--info-soft);border-color:transparent}
+.chip-warn{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+.chip-anda{color:#fff;background:linear-gradient(135deg,var(--btn1),var(--btn2));border-color:transparent}
+
+/* ===== Layout ===== */
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(16px,3.5vw,30px);display:flex;flex-direction:column;gap:18px}
+.hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--emerald);margin-bottom:6px}
+h1{font-size:clamp(24px,5vw,34px);font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.lede{color:var(--muted);font-size:clamp(13.5px,2.6vw,15px);max-width:62ch;margin-top:6px}
+.jam-kotak{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.jam{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(20px,4vw,30px);color:var(--emerald);letter-spacing:.02em}
+.jam-tgl{font-size:12px;color:var(--muted);font-weight:600}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:clamp(16px,3vw,24px);box-shadow:var(--shadow);
+}
+.card h2{font-size:clamp(16px,3vw,19px);font-weight:800;letter-spacing:-.01em}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+.hint code{font-family:'JetBrains Mono',monospace;background:var(--emerald-soft);color:var(--emerald-strong);padding:1px 6px;border-radius:6px;font-weight:700}
+.hint-foot{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px}
+.grid-2col{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+.grid-2col > *{min-width:0}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 34px}
+
+/* ===== Banner ===== */
+.banner{
+  display:flex;align-items:flex-start;gap:12px;border-radius:14px;padding:13px 16px;
+  font-size:13.5px;font-weight:600;border:1px solid var(--border);background:var(--surface);
+}
+.banner svg{width:19px;height:19px;flex:none;margin-top:1px}
+.banner.warn{background:var(--warn-soft);border-color:rgba(217,119,6,.35);color:var(--warn)}
+.banner.err{background:var(--danger-soft);border-color:rgba(220,38,38,.35);color:var(--danger)}
+.banner.demo{background:var(--info-soft);border-color:rgba(37,99,235,.3);color:var(--info)}
+.banner.ok{background:var(--emerald-soft);border-color:var(--emerald-line);color:var(--emerald-strong)}
+.banner .btn{margin-left:auto}
+
+/* ===== Stat ===== */
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:13px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.stat-num{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(22px,3.5vw,30px);color:var(--emerald);line-height:1.1}
+.stat-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+/* ===== Form ===== */
+.lbl{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:14px 0 6px}
+.field{
+  width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--field);
+  color:var(--text);font-size:14.5px;font-weight:600;transition:border .15s ease,box-shadow .15s ease;
+}
+.field:focus{outline:none;border-color:var(--emerald);box-shadow:0 0 0 3px var(--emerald-soft)}
+.field-plat{
+  font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(16px,3vw,19px);
+  text-transform:uppercase;letter-spacing:.1em;
+}
+.field-plat::placeholder{color:var(--muted);opacity:.5;font-weight:600;letter-spacing:.05em}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg-btn{
+  padding:10px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);
+  color:var(--muted);font-weight:800;font-size:13px;letter-spacing:.05em;cursor:pointer;transition:all .15s ease;
+}
+.seg-btn:hover{border-color:var(--emerald-line);color:var(--emerald)}
+.seg-btn.aktif{background:linear-gradient(135deg,var(--btn1),var(--btn2));border-color:transparent;color:#fff;box-shadow:0 6px 14px -6px rgba(5,150,105,.55)}
+
+/* ===== Tombol ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
+  padding:11px 18px;font-weight:800;font-size:13.5px;letter-spacing:.04em;cursor:pointer;
+  border:1px solid transparent;transition:all .15s ease;text-decoration:none;
+}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff;box-shadow:0 8px 18px -8px rgba(5,150,105,.6)}
+.btn-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-ghost{background:var(--surface2);border-color:var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--emerald-line);color:var(--emerald)}
+.btn-danger{background:var(--danger);color:#fff;box-shadow:0 8px 18px -8px rgba(220,38,38,.5)}
+.btn-danger:hover{filter:brightness(1.07)}
+.btn-besar{width:100%;margin-top:18px;padding:14px 18px;font-size:14.5px;letter-spacing:.06em}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:10px}
+
+/* ===== Switch ===== */
+.sw{position:relative;display:inline-block;flex:none}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.sw-track{
+  display:block;width:48px;height:27px;border-radius:999px;background:var(--border);position:relative;
+  transition:background .18s ease;border:1px solid var(--border-strong);
+}
+.sw-track::after{
+  content:"";position:absolute;top:2.5px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .18s ease;
+}
+.sw input:checked + .sw-track{background:linear-gradient(135deg,var(--btn1),var(--btn2));border-color:transparent}
+.sw input:checked + .sw-track::after{transform:translateX(20px)}
+.sw input:disabled + .sw-track{opacity:.5;cursor:not-allowed}
+
+/* ===== Baris antrian ===== */
+.qrow{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:14px;flex-wrap:wrap;
+  animation:fadeUp .25s ease both;
+}
+.qrow:last-child{margin-bottom:0}
+.qrow.depan{border-color:var(--emerald-line);box-shadow:0 0 0 1px var(--emerald-line),0 10px 24px -14px var(--emerald-line)}
+.qrow.milik{background:var(--emerald-soft)}
+.pos{
+  width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:14px;
+  background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff;
+  font-family:'JetBrains Mono',monospace;font-weight:800;font-size:18px;
+}
+.pos.kosong-pos{background:var(--surface2);border:1px dashed var(--border-strong);color:var(--muted)}
+.qmain{flex:1;min-width:180px;display:flex;flex-direction:column;gap:6px}
+.plat{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:clamp(15px,2.8vw,18px);letter-spacing:.06em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qmeta{font-size:11.5px;color:var(--muted);font-weight:600}
+.qaksi{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag-berikutnya{
+  font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--emerald-strong);
+  background:var(--emerald-soft);border:1px solid var(--emerald-line);padding:2px 8px;border-radius:999px;
+}
+.grup{margin-bottom:16px}
+.grup:last-child{margin-bottom:0}
+.grup-h{
+  display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:7px;margin-bottom:10px;
+}
+.grup-h .cnt{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--emerald)}
+.kosong{
+  border:1.5px dashed var(--border-strong);border-radius:14px;padding:26px 16px;text-align:center;
+  color:var(--muted);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.kosong svg{width:26px;height:26px;opacity:.6}
+
+/* ===== Tabel ===== */
+.tbl-scroll{overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:13px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+.tbl th{
+  font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+  text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap;
+}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:'JetBrains Mono',monospace;font-weight:800}
+.tbl tfoot td{background:var(--surface2);font-weight:800}
+
+/* ===== Filter ===== */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.search-wrap{position:relative;flex:1;min-width:160px;max-width:280px}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none}
+.search-wrap .field{padding-left:33px;font-size:13px}
+.select{
+  padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--field);color:var(--text);
+  font-size:13px;font-weight:700;cursor:pointer;
+}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap}
+.chip-f{cursor:pointer;user-select:none}
+.chip-f.aktif{background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff;border-color:transparent}
+
+/* ===== Portal ===== */
+.hero-portal{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:clamp(18px,4vw,36px) 10px}
+.hero-portal .logo{width:60px;height:60px;border-radius:18px}
+.hero-portal .logo svg{width:32px;height:32px}
+.hero-sub{color:var(--muted);font-size:clamp(13.5px,2.8vw,15.5px);max-width:64ch}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.app-card{
+  display:flex;flex-direction:column;gap:10px;padding:20px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);text-decoration:none;
+  transition:all .18s ease;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.app-card::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--emerald);opacity:0;transition:opacity .18s ease}
+.app-card:hover{transform:translateY(-3px);border-color:var(--emerald-line);box-shadow:0 16px 34px -16px rgba(5,150,105,.45)}
+.app-card:hover::before{opacity:1}
+.app-ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--emerald-soft);color:var(--emerald)}
+.app-ic svg{width:22px;height:22px}
+.app-nama{font-weight:800;font-size:16px}
+.app-desc{font-size:12.5px;color:var(--muted);flex:1}
+.app-buka{font-size:12px;font-weight:800;color:var(--emerald);letter-spacing:.04em;display:inline-flex;align-items:center;gap:5px}
+.app-buka svg{width:14px;height:14px}
+
+/* ===== Details (daftar unit per ekspedisi) ===== */
+details.eksp{border:1px solid var(--border);border-radius:14px;background:var(--surface2);margin-bottom:10px;overflow:hidden}
+details.eksp summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;
+  font-weight:800;font-size:14px;flex-wrap:wrap;user-select:none;
+}
+details.eksp summary::-webkit-details-marker{display:none}
+details.eksp summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s ease;flex:none}
+details.eksp[open] summary::after{transform:rotate(-135deg)}
+details.eksp .dalam{padding:4px 16px 14px}
+
+/* ===== Toast ===== */
+.toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(94vw,460px)}
+.toast{
+  display:flex;align-items:center;gap:10px;background:#0f172a;color:#f8faf9;border-radius:13px;
+  padding:12px 16px;font-size:13.5px;font-weight:700;box-shadow:0 16px 40px -12px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(12px);transition:all .28s ease;max-width:100%;border:1px solid rgba(255,255,255,.08);
+}
 .toast.show{opacity:1;transform:translateY(0)}
-.toast.err{background:#b91c1c}
-.overlay input{margin-top:6px}
-details.card>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}
-.appcard{display:block;background:#fff;border:1.5px solid var(--line);border-radius:14px;
-  padding:18px;text-decoration:none;color:inherit;transition:all .15s}
-.appcard:hover{border-color:var(--navy);box-shadow:0 6px 16px rgba(22,51,110,.10);transform:translateY(-1px)}
-.appname{font-weight:800;color:var(--navy);font-size:16px;margin-bottom:4px}
-.appdesc{font-size:13px;color:var(--mut)}
-.appicon{font-size:22px;margin-bottom:8px}
-footer{text-align:center;color:var(--mut);font-size:12.5px;padding:10px 16px 26px}
-@media (max-width:640px){
-  .card{padding:14px 12px}
-  .rowbtns{width:100%;margin-left:0;justify-content:flex-end}
-  .formrow .fld{width:100%}
-  .btn.big{width:100%}
-}</style>
+.toast svg{width:17px;height:17px;flex:none}
+.toast.ok svg{color:#34d399}
+.toast.err svg{color:#f87171}
+
+/* ===== Modal ===== */
+.modal-ov{
+  position:fixed;inset:0;z-index:110;background:rgba(2,6,23,.62);backdrop-filter:blur(3px);
+  display:grid;place-items:center;padding:16px;animation:fadeIn .15s ease;
+}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 30px 70px -20px rgba(0,0,0,.5);
+  max-width:470px;width:100%;padding:22px;animation:slideUp .2s ease;
+}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:10px}
+.modal-body{font-size:14px;color:var(--muted);font-weight:500}
+.modal-body strong{color:var(--text)}
+.modal-label{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:14px 0 6px}
+.modal-aksi{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+
+/* ===== Animasi ===== */
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Responsif ===== */
+@media (max-width:760px){
+  .grid-2col{grid-template-columns:1fr}
+  .hero-row{flex-direction:column;align-items:flex-start}
+  .jam-kotak{align-items:flex-start}
+  .qrow{padding:11px 12px;gap:10px}
+  .qmain{min-width:150px}
+  .tbl{min-width:480px}
+}
+@media (max-width:420px){
+  .pos{width:40px;height:40px;font-size:15px;border-radius:12px}
+  .brand-kicker{display:none}
+  .qaksi{width:100%}
+  .qaksi .btn{flex:1}
+}
+
+</style>
 </head>
 <body>
-<header class="top"><div class="topbar">
-  <div><div class="brand">ANTRIAN DO</div><div class="sub">KONTRAK SDD &bull; THE UNI VENUS</div></div>
-  <div class="topright">
-    <a class="homelink" href="index.html">&#8592; Beranda</a>
-    <a class="btn mini ghost" href="https://wa.me/6281234567890?text=Halo%20admin%20ANTRIAN%20DO%20KONTRAK%20SDD%2C%20saya%20butuh%20bantuan." target="_blank" rel="noopener">WA Admin</a>
-    <span id="statusPill" class="pill load">Menghubungkan&hellip;</span>
-  </div>
-</div></header>
-<div class="wrap">
-<div id="demoBanner" class="banner warn" hidden></div>
-<main id="adminBody">
-<section class="card">
-  <div class="cardhead"><h2>Antrian Gabungan (semua ekspedisi)</h2><span class="chip" id="cntTotal">0 unit</span><button id="btnCopy" class="btn ghost">SALIN REKAP</button></div>
-  <div id="mainList"></div>
-</section>
-<div id="admCards"></div>
-<section class="card">
-  <div class="cardhead"><h2>Riwayat MASUK</h2><button id="btnBersihRiwayat" class="btn mini danger">BERSIHKAN RIWAYAT</button></div>
-  <div id="riwayatWrap"></div>
-</section>
+<header class="topbar"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="brand-txt"><span class="brand-kicker">Pusat Pemantauan</span><span class="brand-name">Admin</span></span></div><div class="top-aksi"><span id="pillsAkses" style="display:flex;gap:8px;flex-wrap:wrap"></span><button class="icon-btn" id="btnTheme" onclick="toggleTheme()" title="Mode siang / malam" aria-label="Ganti tema siang malam"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div></header><main class="wrap">
+  <section class="hero-row">
+    <div>
+      <p class="kicker">Pusat Pemantauan &amp; Kendali</p>
+      <h1>Admin &mdash; Monitoring &amp; Kontrol Akses</h1>
+      <p class="lede">Pantau seluruh antrian DO dari semua ekspedisi, buka/tutup akses pendaftaran dan perintah MASUK, batalkan entri yang salah, serta lihat rekap, riwayat, dan log sistem.</p>
+    </div>
+    <div class="jam-kotak"><span class="jam" id="jamLive">--:--:--</span><span class="jam-tgl" id="tglLive">&mdash;</span></div>
+  </section>
+  <div id="bannerKoneksi" class="banner" hidden></div>
+  <section class="statgrid">
+    <div class="stat"><span class="stat-num" id="stMenunggu">0</span><span class="stat-lbl">Antrian menunggu</span></div>
+    <div class="stat"><span class="stat-num" id="stDaftar">0</span><span class="stat-lbl">Terdaftar hari ini</span></div>
+    <div class="stat"><span class="stat-num" id="stMasuk">0</span><span class="stat-lbl">Masuk hari ini</span></div>
+    <div class="stat"><span class="stat-num" id="stBatal">0</span><span class="stat-lbl">Dibatalkan hari ini</span></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><p class="kicker">Wewenang Admin</p><h2>Kontrol Akses Aplikasi</h2></div><span class="qmeta" id="aksesUpdate">&mdash;</span></div>
+    <div class="qrow">
+      <span class="pos kosong-pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+      <div class="qmain"><span class="plat" style="font-size:15px">Pendaftaran Unit (DAFTAR)</span><span class="qmeta">Empat ekspedisi hanya dapat mendaftarkan antrian saat akses ini dibuka.</span></div>
+      <div class="qaksi"><label class="sw"><input type="checkbox" id="swDaftar"><span class="sw-track"></span></label></div>
+    </div>
+    <div class="qrow">
+      <span class="pos kosong-pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h14"/><path d="M8 17v-2a5 5 0 1 1 8 0v2h1a3 3 0 0 1 3 3H4a3 3 0 0 1 3-3h1Z"/></svg></span>
+      <div class="qmain"><span class="plat" style="font-size:15px">Perintah MASUK DO</span><span class="qmeta">The Uni Venus hanya dapat memerintahkan unit masuk saat akses ini dibuka.</span></div>
+      <div class="qaksi"><label class="sw"><input type="checkbox" id="swMasuk"><span class="sw-track"></span></label></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><p class="kicker">Monitoring langsung</p><h2>Antrian DO &mdash; Semua Ekspedisi</h2></div><span class="chip" id="cntAntrian">0 unit menunggu</span></div>
+    <div class="filters">
+      <span class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fCari" class="field" placeholder="Cari plat&hellip;" maxlength="14"></span>
+      <select id="fEksp" class="select" aria-label="Filter ekspedisi">
+        <option value="SEMUA">Semua Ekspedisi</option>
+        <option value="SMJ">SMJ</option>
+        <option value="MITRA">MITRA</option>
+        <option value="PSU">PSU</option>
+        <option value="SANTIKA">SANTIKA</option>
+      </select>
+      <div class="chip-row" id="fTipe">
+        <button class="chip chip-f aktif" data-tipe="SEMUA">Semua Tipe</button>
+        <button class="chip chip-f" data-tipe="CDE">CDE</button>
+        <button class="chip chip-f" data-tipe="CDD">CDD</button>
+        <button class="chip chip-f" data-tipe="CDD LONG">CDD LONG</button>
+      </div>
+    </div>
+    <div id="daftarAntrian"></div>
+    <p class="hint hint-foot">Tombol <strong>Batalkan</strong> hanya untuk entri yang salah &mdash; aksi tercatat otomatis di Log Sistem dan nomor di bawahnya naik otomatis.</p>
+  </section>
+  <section class="grid-2col">
+    <div class="card">
+      <div class="card-head"><div><p class="kicker">Rekap hari ini</p><h2>Per Ekspedisi</h2></div></div>
+      <div class="tbl-scroll"><table class="tbl" id="tblEksp"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><p class="kicker">Rekap hari ini</p><h2>Per Tipe Unit</h2></div></div>
+      <div class="tbl-scroll"><table class="tbl" id="tblTipe" style="min-width:380px"></table></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><p class="kicker">Riwayat</p><h2>MASUK &amp; Pembatalan</h2></div>
+      <select id="fRiwayat" class="select" aria-label="Rentang riwayat">
+        <option value="hari">Hari ini</option>
+        <option value="7hari">7 hari terakhir</option>
+        <option value="semua">Semua (maks 300)</option>
+      </select>
+    </div>
+    <div id="riwayatList"></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><p class="kicker">Audit</p><h2>Log Sistem</h2></div><span class="chip" id="cntLog">0 catatan</span></div>
+    <div id="logList"></div>
+    <p class="hint hint-foot">Mencatat perubahan Kontrol Akses, perintah MASUK The Uni Venus, dan pembatalan entri oleh Admin.</p>
+  </section>
 </main>
-<div class="wrap" id="adminLocked" hidden>
-  <section class="card"><h2>Akses ditolak</h2><p class="hint">PIN salah. Muat ulang halaman dan masukkan PIN yang benar, atau <a href="https://wa.me/6281234567890?text=Halo%20admin%20ANTRIAN%20DO%20KONTRAK%20SDD%2C%20saya%20butuh%20bantuan." target="_blank" rel="noopener">hubungi admin via WhatsApp</a>.</p></section>
-</div>
-</div>
-<footer>ANTRIAN DO KONTRAK SDD &bull; THE UNI VENUS &bull; Sinkron real-time via Firebase</footer>
-<script type="application/json" id="fb-config">{"apiKey": "AIzaSyB1veUGEr6tCY4sxYbqs5K_NeoOnypCgzc", "authDomain": "antrian-do.firebaseapp.com", "projectId": "antrian-do", "storageBucket": "antrian-do.firebasestorage.app", "messagingSenderId": "139252823318", "appId": "1:139252823318:web:f1af0395d12bc861080c37", "measurementId": "G-R0SZH3W44R"}</script>
-<script type="application/json" id="app-config">{"role": "admin"}</script>
+<footer class="foot">ANTRIAN DO &mdash; THE UNI VENUS &middot; Data tampil real-time via Firebase &middot; Waktu WIB (Asia/Jakarta)</footer>
 <script type="module">
-/* ============================================================
-   ANTRIAN DO KONTRAK SDD — THE UNI VENUS
-   Core JS bersama untuk semua halaman (admin / ekspedisi / venus)
-   ============================================================ */
-'use strict';
 
-/* ---------- Konfigurasi (GANTI DI SINI BILA PERLU) ---------- */
-const CONFIG = {
-  adminPin: '1234',            // PIN admin — ganti sesuai keinginan
-  waAdmin: '6281234567890',    // No. WA admin, format internasional tanpa '+' (62…)
-  kontrak: 'KONTRAK SDD',
-  units: ['CDE', 'CDD', 'CDD LONG'],
+/* ================= ANTRIAN DO — THE UNI VENUS · Inti Aplikasi ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyCrcec3a6FndXJ4-_ZG8xQ6jp7TLee1ENk",
+  authDomain: "shipment-ccaa9.firebaseapp.com",
+  projectId: "shipment-ccaa9",
+  storageBucket: "shipment-ccaa9.firebasestorage.app",
+  messagingSenderId: "888793478379",
+  appId: "1:888793478379:web:619ba96eda4d60058a3aae"
 };
-const EKSPEDISI = ['SMJ', 'PSU', 'SANTIKA', 'MITRA'];
+const TZ = 'Asia/Jakarta';
+const SEMUA_EKSPEDISI = ['SMJ','MITRA','PSU','SANTIKA'];
+const TIPE_UNIT = ['CDE','CDD','CDD LONG'];
 
-const firebaseConfig = JSON.parse(document.getElementById('fb-config').textContent);
-const APP = JSON.parse(document.getElementById('app-config').textContent);
-const DEMO_FLAG = new URLSearchParams(location.search).has('demo');
+/* ---------- Tema siang / malam ---------- */
+const THEME_KEY = 'uv-theme';
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
+}
+(function(){
+  let t = null;
+  try{ t = localStorage.getItem(THEME_KEY); }catch(e){}
+  if(!t){ t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+function currentTheme(){ return document.documentElement.getAttribute('data-theme') || 'light'; }
+function toggleTheme(){ applyTheme(currentTheme() === 'dark' ? 'light' : 'dark'); }
+/* ekspos ke window agar bisa dipanggil dari atribut onclick HTML */
+window.toggleTheme = toggleTheme;
+window.currentTheme = currentTheme;
+
+/* ---------- Ikon SVG ---------- */
+const ICONS = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z"/></svg>',
+  stamp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h14"/><path d="M8 17v-2a5 5 0 1 1 8 0v2h1a3 3 0 0 1 3 3H4a3 3 0 0 1 3-3h1Z"/></svg>'
+};
+function icon(n){ return ICONS[n] || ''; }
 
 /* ---------- Util ---------- */
-const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const normNopol = (v) => String(v || '').toUpperCase().replace(/\s+/g, ' ').trim();
-const asDate = (t) => (t && typeof t.toDate === 'function' ? t.toDate() : (t instanceof Date ? t : null));
-const fmtTime = (t) => { const d = asDate(t); return d ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''; };
-const waLink = (txt) => 'https://wa.me/' + CONFIG.waAdmin + '?text=' + encodeURIComponent(txt || 'Halo admin ANTRIAN DO.');
-const store = {
-  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* abaikan */ } },
-};
-
-const state = { db: null, fs: null, antrian: [], riwayat: [] };
-let DEMO_ON = false;
-const isDemo = () => DEMO_FLAG || DEMO_ON;
-const sortedAntrian = () => state.antrian.slice().sort((a, b) => (a.seq || 0) - (b.seq || 0));
-
-/* ---------- Status & pesan ---------- */
-function setStatus(kind, text) {
-  const el = $('#statusPill');
-  if (!el) return;
-  el.className = 'pill ' + kind; /* load | ok | demo | err */
-  el.textContent = text;
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function showError(e) {
-  console.error(e);
-  const code = String((e && e.code) || e || '');
-  if (code.indexOf('permission-denied') >= 0) setStatus('err', 'Akses ditolak — periksa firestore.rules');
-  else if (code.indexOf('failed-precondition') >= 0 || code.indexOf('not-found') >= 0) setStatus('err', 'Firestore belum aktif — buat database dulu (lihat README)');
-  else setStatus('err', 'Gagal terhubung: ' + code.slice(0, 70));
+const _jam = new Intl.DateTimeFormat('id-ID', { hour:'2-digit', minute:'2-digit', timeZone:TZ });
+const _jamD = new Intl.DateTimeFormat('id-ID', { hour:'2-digit', minute:'2-digit', second:'2-digit', timeZone:TZ });
+const _tglP = new Intl.DateTimeFormat('id-ID', { day:'2-digit', month:'short', year:'numeric', timeZone:TZ });
+const _tglL = new Intl.DateTimeFormat('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:TZ });
+const _kunci = new Intl.DateTimeFormat('en-CA', { year:'numeric', month:'2-digit', day:'2-digit', timeZone:TZ });
+function jam(d){ return d ? _jam.format(d) : '—'; }
+function jamDetik(d){ return d ? _jamD.format(d) : '—'; }
+function tglPendek(d){ return d ? _tglP.format(d) : '—'; }
+function tglPanjang(d){ return d ? _tglL.format(d) : '—'; }
+function kunciHari(d){ return d ? _kunci.format(d) : ''; }
+function pasangJam(elId){
+  const el = document.getElementById(elId);
+  if(!el) return;
+  const tick = () => { el.textContent = jamDetik(new Date()); };
+  tick(); setInterval(tick, 1000);
 }
-function toast(msg, kind) {
-  let host = document.getElementById('toastHost');
-  if (!host) { host = document.createElement('div'); host.id = 'toastHost'; document.body.appendChild(host); }
+
+/* ---------- Toast ---------- */
+let _toastWrap = null;
+function toast(msg, kind){
+  kind = kind || 'ok';
+  if(!_toastWrap){ _toastWrap = document.createElement('div'); _toastWrap.className = 'toasts'; document.body.appendChild(_toastWrap); }
   const t = document.createElement('div');
-  t.className = 'toast ' + (kind || '');
-  t.textContent = msg;
-  host.appendChild(t);
-  setTimeout(() => t.classList.add('show'), 10);
-  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 3400);
+  t.className = 'toast ' + kind;
+  t.innerHTML = icon(kind === 'ok' ? 'check' : 'alert') + '<span>' + esc(msg) + '</span>';
+  _toastWrap.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 320); }, 4200);
+}
+function pesanGagal(e){
+  const s = String((e && (e.code || e.message)) || e || '');
+  if(s.indexOf('permission-denied') >= 0) return 'Ditolak sistem: akses ditutup Admin atau Rules Firebase memblokir. Periksa tab Rules.';
+  if(s.indexOf('unavailable') >= 0 || s.indexOf('network') >= 0) return 'Koneksi ke Firebase terputus. Periksa internet, lalu coba lagi.';
+  return (e && e.message) ? e.message : 'Terjadi kesalahan tak terduga.';
 }
 
-/* ---------- Modal ---------- */
-function openModal(inner, dismissable) {
-  const ov = document.createElement('div');
-  ov.className = 'overlay';
-  ov.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' + inner + '</div>';
-  document.body.appendChild(ov);
-  if (dismissable) ov.addEventListener('click', (ev) => { if (ev.target === ov) ov.remove(); });
-  return ov;
-}
-function askConfirm(msg) {
-  return new Promise((resolve) => {
-    const ov = openModal(
-      '<h3>Konfirmasi</h3><p class="cmsg">' + esc(msg) + '</p>' +
-      '<div class="modalbtns"><button class="btn ghost" id="cfBatal">Batal</button>' +
-      '<button class="btn primary" id="cfOk">Ya, lanjut</button></div>', true);
-    const q = (s) => ov.querySelector(s);
-    q('#cfOk').addEventListener('click', () => { ov.remove(); resolve(true); });
-    q('#cfBatal').addEventListener('click', () => { ov.remove(); resolve(false); });
-    ov.addEventListener('click', (ev) => { if (ev.target === ov) resolve(false); });
-    q('#cfOk').focus();
-  });
-}
-
-/* ---------- PIN admin ---------- */
-function pinValid(v) { return String(v || '') === CONFIG.adminPin; }
-function requirePin() {
-  if (store.get('adPin') === '1') return Promise.resolve(true);
-  return new Promise((resolve) => {
-    const ov = openModal(
-      '<h3>Akses Admin</h3>' +
-      '<p class="hint">Masukkan PIN admin untuk melanjutkan.</p>' +
-      '<input id="pinInput" type="password" inputmode="numeric" placeholder="PIN admin" autocomplete="off">' +
-      '<div id="pinErr" class="err" hidden>PIN salah. Hubungi admin via WhatsApp.</div>' +
-      '<div class="modalbtns">' +
-      '<a class="btn ghost" target="_blank" rel="noopener" href="' + waLink('Halo admin ANTRIAN DO, saya butuh PIN admin.') + '">WA Admin</a>' +
-      '<button class="btn ghost" id="pinBatal">Batal</button>' +
-      '<button class="btn primary" id="pinOk">Buka</button></div>', false);
-    const q = (s) => ov.querySelector(s);
-    const done = (ok) => { ov.remove(); resolve(ok); };
-    q('#pinOk').addEventListener('click', () => {
-      if (pinValid(q('#pinInput').value)) { store.set('adPin', '1'); done(true); }
-      else q('#pinErr').hidden = false;
-    });
-    q('#pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') q('#pinOk').click(); });
-    q('#pinBatal').addEventListener('click', () => done(false));
-    q('#pinInput').focus();
-  });
-}
-
-/* ---------- Mode contoh (demo) ---------- */
-function seedDemo() {
-  const base = Date.now();
-  const rows = [
-    ['B 9258 TDR', 'SMJ', 'CDE', 1],
-    ['B 9537 UI', 'MITRA', 'CDD', 2],
-    ['B 9834 ERT', 'PSU', 'CDD LONG', 3],
-    ['B 9735 JHG', 'SANTIKA', 'CDE', 4],
-    ['B 9112 KA', 'SMJ', 'CDD', 5],
-  ];
-  state.antrian = rows.map((r) => ({ id: 'demo' + r[3], nopol: r[0], ekspedisi: r[1], unit: r[2], seq: r[3], ts: new Date(base - (6 - r[3]) * 60000) }));
-  state.riwayat = [{ id: 'demoR1', nopol: 'B 9088 CC', ekspedisi: 'MITRA', unit: 'CDD LONG', mseq: 1, masukAt: new Date(base - 15 * 60000) }];
-}
-function enableDemo(reason) {
-  DEMO_ON = true;
-  seedDemo();
-  renderAll();
-  setStatus('demo', 'MODE CONTOH');
-  const b = $('#demoBanner');
-  if (b) { b.textContent = '⚠ ' + reason + ' — data yang Anda lihat hanya contoh dan TIDAK tersimpan.'; b.hidden = false; }
-}
-
-/* ---------- Firebase ---------- */
-async function initDb() {
-  const fb = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-  const fs = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-  const app = fb.initializeApp(firebaseConfig);
-  state.db = fs.getFirestore(app);
-  state.fs = fs;
-  fs.onSnapshot(fs.query(fs.collection(state.db, 'antrian'), fs.orderBy('seq', 'asc')), (snap) => {
-    state.antrian = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
-    renderAll();
-  }, showError);
-  if (APP.role !== 'ekspedisi') {
-    fs.onSnapshot(fs.query(fs.collection(state.db, 'riwayat'), fs.orderBy('mseq', 'desc'), fs.limit(50)), (snap) => {
-      state.riwayat = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
-      renderAll();
-    }, showError);
-  }
-  setStatus('ok', 'Terhubung Firebase');
-}
-
-/* ---------- Render: bagian bersama ---------- */
-function tagHTML(ek) {
-  const i = EKSPEDISI.indexOf(ek);
-  return '<span class="tag tag' + (i < 0 ? 0 : i + 1) + '">' + esc(ek) + '</span>';
-}
-function rowsHTML(list, opts) {
-  if (!list.length) return '<div class="empty">(antrian kosong)</div>';
-  return list.map((a, i) => {
-    let h = '<div class="row"><div class="rowmain"><span class="no">' + (i + 1) + '.</span><span class="nopol">' + esc(a.nopol) + '</span>';
-    if (opts.ek) h += tagHTML(a.ekspedisi);
-    if (opts.unit) h += '<span class="tag unit">' + esc(a.unit) + '</span>';
-    const t = fmtTime(a.ts);
-    if (t) h += '<span class="tm">' + t + '</span>';
-    h += '</div><div class="rowbtns">';
-    if (opts.masuk) h += '<button class="btn mini success" data-act="masuk" data-id="' + esc(a.id) + '">MASUK</button>';
-    if (opts.edit) h += '<button class="btn mini" data-act="edit" data-id="' + esc(a.id) + '">EDIT</button>';
-    if (opts.hapus) h += '<button class="btn mini danger" data-act="hapus" data-id="' + esc(a.id) + '">HAPUS</button>';
-    h += '</div></div>';
-    return h;
-  }).join('');
-}
-function sectionsHTML(list, opts) {
-  return CONFIG.units.map((u) => {
-    const sub = list.filter((a) => (a.unit || '') === u);
-    return '<div class="unitblock"><div class="unithead"># ANTRIAN DO UNIT ' + esc(u) + '<span class="chip">' + sub.length + '</span></div>' +
-      rowsHTML(sub, opts) + '</div>';
-  }).join('');
-}
-function riwayatHTML(allowHapus) {
-  if (!state.riwayat.length) return '<div class="empty">(belum ada riwayat)</div>';
-  return state.riwayat.map((r) => {
-    let h = '<div class="row riw"><div class="rowmain"><span class="nopol">' + esc(r.nopol) + '</span>' + tagHTML(r.ekspedisi) +
-      '<span class="tag unit">' + esc(r.unit) + '</span>';
-    const t = fmtTime(r.masukAt);
-    if (t) h += '<span class="tm">masuk ' + t + '</span>';
-    h += '</div>';
-    if (allowHapus) h += '<div class="rowbtns"><button class="btn mini danger" data-act="hapusRiwayat" data-id="' + esc(r.id) + '">HAPUS</button></div>';
-    h += '</div>';
-    return h;
-  }).join('');
-}
-
-/* ---------- Render: per peran ---------- */
-function renderAll() {
-  if (APP.role === 'ekspedisi') renderEkspedisi();
-  else if (APP.role === 'venus') renderVenus();
-  else if (APP.role === 'admin') renderAdmin();
-}
-function renderEkspedisi() {
-  const mine = sortedAntrian().filter((a) => a.ekspedisi === APP.ekspedisi);
-  const w = $('#queueWrap'); if (w) w.innerHTML = sectionsHTML(mine, { edit: true, hapus: true });
-  const c = $('#cnt'); if (c) c.textContent = mine.length + ' unit';
-  const rb = $('#rekapBox'); if (rb) rb.textContent = rekapEkspedisiText(APP.ekspedisi);
-}
-function renderVenus() {
-  const L = sortedAntrian();
-  const ml = $('#mainList'); if (ml) ml.innerHTML = rowsHTML(L, { ek: true, masuk: true });
-  const uw = $('#unitWrap'); if (uw) uw.innerHTML = sectionsHTML(L, { ek: true, masuk: true });
-  const rw = $('#riwayatWrap'); if (rw) rw.innerHTML = riwayatHTML(false);
-  const rc = $('#rekapCnt'); if (rc) rc.textContent = L.length + ' unit';
-  const rb = $('#rekapBox'); if (rb) rb.textContent = rekapVenusText();
-}
-function renderAdmin() {
-  const L = sortedAntrian();
-  const ml = $('#mainList'); if (ml) ml.innerHTML = rowsHTML(L, { ek: true, unit: true, masuk: true, edit: true, hapus: true });
-  const tc = $('#cntTotal'); if (tc) tc.textContent = L.length + ' unit';
-  EKSPEDISI.forEach((ek) => {
-    const w = document.getElementById('q-' + ek);
-    if (w) w.innerHTML = sectionsHTML(L.filter((a) => a.ekspedisi === ek), { masuk: true, edit: true, hapus: true });
-    const c = document.getElementById('cnt-' + ek);
-    if (c) c.textContent = L.filter((a) => a.ekspedisi === ek).length + ' unit';
-  });
-  const rw = $('#riwayatWrap'); if (rw) rw.innerHTML = riwayatHTML(true);
-}
-
-/* ---------- Teks rekap ---------- */
-function rekapVenusText() {
-  const L = sortedAntrian();
-  const out = ['ANTRIAN DO ' + CONFIG.kontrak + ' THE UNI VENUS', ''];
-  L.forEach((a, i) => out.push((i + 1) + '. ' + a.nopol + ' (' + a.ekspedisi + ')'));
-  CONFIG.units.forEach((u) => {
-    const sub = L.filter((a) => a.unit === u);
-    out.push('', '# ANTRIAN DO UNIT ' + u);
-    if (!sub.length) out.push('(kosong)');
-    sub.forEach((a, i) => out.push((i + 1) + '. ' + a.nopol + ' (' + a.ekspedisi + ')'));
-  });
-  return out.join('\n');
-}
-function rekapEkspedisiText(ek) {
-  const L = sortedAntrian().filter((a) => a.ekspedisi === ek);
-  const out = ['ANTRIAN DO ' + CONFIG.kontrak + ' ' + ek, ''];
-  CONFIG.units.forEach((u) => {
-    const sub = L.filter((a) => a.unit === u);
-    out.push('# ANTRIAN DO UNIT ' + u);
-    if (!sub.length) out.push('(kosong)');
-    sub.forEach((a, i) => out.push((i + 1) + '. ' + a.nopol));
-    out.push('');
-  });
-  return out.join('\n').replace(/\s+$/, '');
-}
-
-/* ---------- Aksi data ---------- */
-async function tambahAntrian(nopolRaw, unit, ekspedisi) {
-  const nopol = normNopol(nopolRaw);
-  if (!nopol) { toast('No polisi wajib diisi.', 'err'); return false; }
-  if (CONFIG.units.indexOf(unit) < 0) { toast('Pilih jenis unit (CDE / CDD / CDD LONG).', 'err'); return false; }
-  if (sortedAntrian().some((a) => normNopol(a.nopol) === nopol)) {
-    const go = await askConfirm(nopol + ' sudah ada di antrian.\nTambahkan tetap?');
-    if (!go) return false;
-  }
-  if (isDemo() || !state.db) {
-    const next = sortedAntrian().reduce((m, a) => Math.max(m, a.seq || 0), 0) + 1;
-    state.antrian.push({ id: 'demo' + next + '-' + Date.now(), nopol: nopol, ekspedisi: ekspedisi, unit: unit, seq: next, ts: new Date() });
-    renderAll();
-    return true;
-  }
-  try {
-    await state.fs.runTransaction(state.db, async (t) => {
-      const cRef = state.fs.doc(state.db, 'meta', 'counter');
-      const c = await t.get(cRef);
-      const next = (c.exists() && c.data().seq ? c.data().seq : 0) + 1;
-      t.set(cRef, { seq: next }, { merge: true });
-      t.set(state.fs.doc(state.fs.collection(state.db, 'antrian')),
-        { nopol: nopol, ekspedisi: ekspedisi, unit: unit, seq: next, ts: state.fs.serverTimestamp() });
-    });
-    return true;
-  } catch (e) { showError(e); return false; }
-}
-async function hapusAntrianDoc(id) {
-  if (isDemo() || !state.db) { state.antrian = state.antrian.filter((a) => a.id !== id); renderAll(); return; }
-  try { await state.fs.deleteDoc(state.fs.doc(state.db, 'antrian', id)); }
-  catch (e) { showError(e); }
-}
-async function undoLast(scopeEk) {
-  const list = sortedAntrian().filter((a) => !scopeEk || a.ekspedisi === scopeEk);
-  if (!list.length) { toast('Tidak ada antrian untuk di-undo.', 'err'); return; }
-  const last = list[list.length - 1];
-  const ok = await askConfirm('UNDO antrian terakhir?\n' + last.seq + '. ' + last.nopol + ' (' + last.ekspedisi + ' — ' + last.unit + ')');
-  if (!ok) return;
-  await hapusAntrianDoc(last.id);
-  toast('Antrian terakhir di-undo.');
-}
-function editAntrian(id) {
-  const a = state.antrian.find((x) => x.id === id);
-  if (!a) return;
-  const ov = openModal(
-    '<h3>EDIT ANTRIAN</h3>' +
-    '<label class="fld">No Polisi<input id="edNopol" value="' + esc(a.nopol) + '" autocomplete="off"></label>' +
-    '<label class="fld">Jenis Unit<select id="edUnit">' +
-    CONFIG.units.map((u) => '<option' + (u === a.unit ? ' selected' : '') + '>' + esc(u) + '</option>').join('') +
-    '</select></label>' +
-    '<p class="hint">Nomor urut tidak berubah — unit tetap di posisi antriannya.</p>' +
-    '<div class="modalbtns"><button class="btn ghost" id="edBatal">Batal</button>' +
-    '<button class="btn primary" id="edOk">Simpan</button></div>', true);
-  const q = (s) => ov.querySelector(s);
-  q('#edBatal').addEventListener('click', () => ov.remove());
-  const save = async () => {
-    const np = normNopol(q('#edNopol').value);
-    const un = q('#edUnit').value;
-    if (!np) { toast('No polisi wajib diisi.', 'err'); return; }
-    ov.remove();
-    if (isDemo() || !state.db) { a.nopol = np; a.unit = un; renderAll(); toast('Antrian diperbarui.'); return; }
-    try { await state.fs.updateDoc(state.fs.doc(state.db, 'antrian', id), { nopol: np, unit: un }); toast('Antrian diperbarui.'); }
-    catch (e) { showError(e); }
-  };
-  q('#edOk').addEventListener('click', save);
-  q('#edNopol').addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
-  q('#edNopol').focus();
-}
-async function doMasuk(id) {
-  const a = state.antrian.find((x) => x.id === id);
-  if (!a) return;
-  if (APP.role === 'venus') {
-    const ok = await requirePin();
-    if (!ok) return;
-  }
-  const go = await askConfirm('Tandai MASUK (dapat DO)?\n' + a.nopol + ' (' + a.ekspedisi + ' — ' + a.unit + ')\n\nUnit keluar dari antrian, nomor di bawahnya otomatis naik.');
-  if (!go) return;
-  if (isDemo() || !state.db) {
-    state.antrian = state.antrian.filter((x) => x.id !== id);
-    state.riwayat.unshift(Object.assign({}, a, { mseq: Date.now(), masukAt: new Date() }));
-    renderAll();
-    toast(a.nopol + ' MASUK — antrian bergeser.');
-    return;
-  }
-  try {
-    await state.fs.runTransaction(state.db, async (t) => {
-      const ref = state.fs.doc(state.db, 'antrian', id);
-      const s = await t.get(ref);
-      if (!s.exists()) return;
-      const cRef = state.fs.doc(state.db, 'meta', 'counter');
-      const c = await t.get(cRef);
-      const mseq = (c.exists() && c.data().seq ? c.data().seq : 0) + 1;
-      t.set(cRef, { seq: mseq }, { merge: true });
-      t.set(state.fs.doc(state.fs.collection(state.db, 'riwayat')),
-        Object.assign({}, s.data(), { mseq: mseq, masukAt: state.fs.serverTimestamp() }));
-      t.delete(ref);
-    });
-    toast(a.nopol + ' MASUK — antrian bergeser.');
-  } catch (e) { showError(e); }
-}
-async function hapusRiwayatDoc(id) {
-  const ok = await askConfirm('Hapus catatan riwayat ini?');
-  if (!ok) return;
-  if (isDemo() || !state.db) { state.riwayat = state.riwayat.filter((r) => r.id !== id); renderAll(); return; }
-  try { await state.fs.deleteDoc(state.fs.doc(state.db, 'riwayat', id)); }
-  catch (e) { showError(e); }
-}
-async function bersihkanRiwayat() {
-  if (!state.riwayat.length) { toast('Riwayat kosong.', 'err'); return; }
-  const ok = await askConfirm('Hapus SEMUA riwayat (' + state.riwayat.length + ' catatan)?');
-  if (!ok) return;
-  if (isDemo() || !state.db) { state.riwayat = []; renderAll(); return; }
-  try {
-    for (const r of state.riwayat) await state.fs.deleteDoc(state.fs.doc(state.db, 'riwayat', r.id));
-    toast('Riwayat dibersihkan.');
-  } catch (e) { showError(e); }
-}
-async function salinText(text, btn) {
-  let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; }
-  catch (e) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
-    ta.remove();
-  }
-  if (btn) {
-    const old = btn.textContent;
-    btn.textContent = ok ? 'TERSALIN ✓' : 'GAGAL — SALIN MANUAL';
-    setTimeout(() => { btn.textContent = old; }, 2000);
-  }
-}
-
-/* ---------- Delegasi klik aksi ---------- */
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act]');
-  if (!b) return;
-  const act = b.dataset.act;
-  const id = b.dataset.id;
-  if (act === 'masuk') doMasuk(id);
-  else if (act === 'edit') editAntrian(id);
-  else if (act === 'hapus') {
-    const a = state.antrian.find((x) => x.id === id);
-    if (!a) return;
-    askConfirm('HAPUS dari antrian?\n' + a.nopol + ' (' + a.ekspedisi + ' — ' + a.unit + ')').then((ok) => { if (ok) hapusAntrianDoc(id); });
-  }
-  else if (act === 'hapusRiwayat') hapusRiwayatDoc(id);
-});
-
-/* ---------- Binding per halaman ---------- */
-function bindEkspedisiPage() {
-  const inp = $('#inNopol'), sel = $('#inUnit'), btn = $('#btnAntri');
-  const submit = async () => {
-    const ok = await tambahAntrian(inp.value, sel.value, APP.ekspedisi);
-    if (ok) { inp.value = ''; inp.focus(); }
-  };
-  btn.addEventListener('click', submit);
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-  $('#btnUndo').addEventListener('click', () => undoLast(APP.ekspedisi));
-  $('#btnCopy').addEventListener('click', (e) => salinText($('#rekapBox').textContent, e.target));
-}
-function bindVenusPage() {
-  $('#btnCopy').addEventListener('click', (e) => salinText(rekapVenusText(), e.target));
-}
-function buildAdminPage() {
-  const host = $('#admCards');
-  host.innerHTML = EKSPEDISI.map((ek) =>
-    '<section class="card">' +
-    '<div class="cardhead"><h2>Ekspedisi ' + esc(ek) + '</h2><span class="chip" id="cnt-' + esc(ek) + '">0 unit</span>' +
-    '<button class="btn mini warn" data-undo="' + esc(ek) + '">↩ UNDO TERAKHIR</button></div>' +
-    '<div class="formrow">' +
-    '<div class="fld grow"><input class="adm-nopol" data-ek="' + esc(ek) + '" placeholder="No polisi, contoh: B 9258 TXR" autocomplete="off"></div>' +
-    '<div class="fld"><select class="adm-unit" data-ek="' + esc(ek) + '">' +
-    CONFIG.units.map((u) => '<option>' + esc(u) + '</option>').join('') + '</select></div>' +
-    '<button class="btn primary" data-add="' + esc(ek) + '">ANTRI</button>' +
-    '</div><div id="q-' + esc(ek) + '"></div></section>'
-  ).join('');
-  host.addEventListener('click', (e) => {
-    const add = e.target.closest('[data-add]');
-    const un = e.target.closest('[data-undo]');
-    if (add) {
-      const ek = add.dataset.add;
-      const inp = host.querySelector('.adm-nopol[data-ek="' + ek + '"]');
-      const sel = host.querySelector('.adm-unit[data-ek="' + ek + '"]');
-      tambahAntrian(inp.value, sel.value, ek).then((ok) => { if (ok) { inp.value = ''; inp.focus(); } });
+/* ---------- Dialog konfirmasi ---------- */
+function konfirmasi(op){
+  op = op || {};
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.className = 'modal-ov';
+    ov.innerHTML =
+      '<div class="modal" role="dialog" aria-modal="true">' +
+        '<h3>' + esc(op.judul || 'Konfirmasi') + '</h3>' +
+        '<div class="modal-body">' + (op.pesan || '') + '</div>' +
+        (op.inputLabel ?
+          '<label class="modal-label">' + esc(op.inputLabel) +
+          '<input id="mIn" class="field" maxlength="120" placeholder="' + esc(op.inputPlaceholder || '') + '" value="' + esc(op.nilaiInput || '') + '"></label>' : '') +
+        '<div class="modal-aksi">' +
+          '<button class="btn btn-ghost" id="mNo">' + esc(op.teksTidak || 'Batal') + '</button>' +
+          '<button class="btn ' + (op.bahaya ? 'btn-danger' : 'btn-primary') + '" id="mOk">' + esc(op.teksOk || 'Ya, Lanjutkan') + '</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    let selesai = false;
+    function done(v){
+      if(selesai) return;
+      selesai = true;
+      document.removeEventListener('keydown', onKey);
+      ov.remove();
+      resolve(v);
     }
-    if (un) undoLast(un.dataset.undo);
+    ov.querySelector('#mNo').addEventListener('click', () => done(null));
+    ov.querySelector('#mOk').addEventListener('click', () => {
+      if(op.inputLabel){
+        const v = ov.querySelector('#mIn').value.trim();
+        done(v || 'Tanpa keterangan');
+      } else done(true);
+    });
+    ov.addEventListener('click', e => { if(e.target === ov) done(null); });
+    function onKey(e){ if(e.key === 'Escape') done(null); }
+    document.addEventListener('keydown', onKey);
+    const inp = ov.querySelector('#mIn');
+    if(inp){ inp.focus(); inp.select(); }
+    else ov.querySelector('#mOk').focus();
   });
-  host.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('adm-nopol')) {
-      host.querySelector('[data-add="' + e.target.dataset.ek + '"]').click();
-    }
-  });
-  $('#btnCopy').addEventListener('click', (e) => salinText(rekapVenusText(), e.target));
-  $('#btnBersihRiwayat').addEventListener('click', bersihkanRiwayat);
 }
 
-/* ---------- Boot ---------- */
-async function boot() {
-  if (APP.role === 'admin') {
-    const ok = await requirePin();
-    if (!ok) {
-      document.getElementById('adminBody').hidden = true;
-      document.getElementById('adminLocked').hidden = false;
+/* ---------- Helper antrian ---------- */
+function antrianAktif(arr){
+  return arr.filter(x => x.status === 'menunggu').sort((a,b) => a.noUrut - b.noUrut);
+}
+function posisiDalam(arr, id){
+  const q = antrianAktif(arr);
+  const i = q.findIndex(x => x.id === id);
+  return i < 0 ? null : (i + 1);
+}
+function chipTipe(t){
+  const kelas = t === 'CDE' ? 'ct-cde' : (t === 'CDD' ? 'ct-cdd' : 'ct-cddl');
+  return '<span class="chip ' + kelas + '">' + esc(t) + '</span>';
+}
+function chipEkspedisi(n){
+  const m = { 'SMJ':'ce-smj', 'MITRA':'ce-mitra', 'PSU':'ce-psu', 'SANTIKA':'ce-santika', 'THE UNI VENUS':'ce-uv' };
+  const kelas = m[n] || 'ce-uv';
+  return '<span class="chip ' + kelas + '">' + esc(n) + '</span>';
+}
+function statusChip(x, pos){
+  if(x.status === 'menunggu') return '<span class="chip chip-ok">' + icon('clock') + ' Menunggu · No. ' + (pos || '?') + '</span>';
+  if(x.status === 'masuk') return '<span class="chip chip-info">' + icon('check') + ' Masuk · ' + jam(x.enteredAt) + '</span>';
+  return '<span class="chip chip-err">' + icon('x') + ' Dibatalkan · ' + jam(x.batalAt) + '</span>';
+}
+
+/* ---------- Backend (Firebase live + mode demo file://) ---------- */
+const Backend = (() => {
+  const DEMO = (location.protocol === 'file:');
+  let mode = DEMO ? 'demo' : 'live';
+  let lastErr = '';
+  let fs = null, db = null;
+  const subs = { antrian: new Set(), config: new Set(), log: new Set() };
+  const store = {
+    antrian: [],
+    config: { daftarOpen: true, masukOpen: true, updatedAt: null },
+    log: [],
+    seq: 0
+  };
+  const toStamp = v => (v && typeof v.toDate === 'function') ? v.toDate() : (v instanceof Date ? v : null);
+
+  function emit(k){ subs[k].forEach(f => { try{ f(); }catch(e){ console.error(e); } }); }
+  function data(){ return store; }
+
+  async function boot(){
+    if(DEMO){ emit('config'); emit('antrian'); emit('log'); return; }
+    try{
+      const [appMod, fsMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+      ]);
+      fs = fsMod;
+      const app = appMod.initializeApp(firebaseConfig);
+      db = fs.getFirestore(app);
+      await siapkanAwal();
+      pasangListener();
+    }catch(e){
+      mode = 'error';
+      lastErr = (e && e.message) ? e.message : 'Gagal memuat Firebase SDK';
+      emit('config');
+    }
+  }
+
+  async function siapkanAwal(){
+    const { doc, getDoc, setDoc, serverTimestamp } = fs;
+    const sysRef = doc(db, 'config', 'system');
+    const s = await getDoc(sysRef);
+    if(!s.exists()) await setDoc(sysRef, { daftarOpen: true, masukOpen: true, updatedAt: serverTimestamp() });
+    const cntRef = doc(db, 'config', 'counter');
+    const c = await getDoc(cntRef);
+    if(!c.exists()) await setDoc(cntRef, { nilai: 0 });
+  }
+
+  function pasangListener(){
+    const { collection, doc, query, orderBy, limit, onSnapshot } = fs;
+    onSnapshot(query(collection(db, 'antrian'), orderBy('noUrut', 'asc'), limit(500)),
+      s => { store.antrian = s.docs.map(d => { const x = d.data(); return { id:d.id, plat:x.plat||'', tipe:x.tipe||'', ekspedisi:x.ekspedisi||'', noUrut:Number(x.noUrut)||0, status:x.status||'menunggu', createdAt:toStamp(x.createdAt), enteredAt:toStamp(x.enteredAt), batalAt:toStamp(x.batalAt), batalAlasan:x.batalAlasan||'' }; }); emit('antrian'); },
+      e => gagal(e));
+    onSnapshot(doc(db, 'config', 'system'),
+      s => { const d = s.exists() ? s.data() : {}; store.config = { daftarOpen: d.daftarOpen !== false, masukOpen: d.masukOpen !== false, updatedAt: toStamp(d.updatedAt) }; emit('config'); },
+      e => gagal(e));
+    onSnapshot(query(collection(db, 'log'), orderBy('at', 'desc'), limit(80)),
+      s => { store.log = s.docs.map(d => { const x = d.data(); return { id:d.id, aksi:x.aksi||'', detail:x.detail||'', oleh:x.oleh||'', at:toStamp(x.at) }; }); emit('log'); },
+      e => gagal(e));
+  }
+
+  function gagal(e){
+    mode = 'error';
+    lastErr = (e && e.code === 'permission-denied')
+      ? 'Akses Firestore ditolak. Pastikan database sudah dibuat dan Rules sudah di-PUBLISH di Firebase Console.'
+      : ((e && e.message) || 'Koneksi Firestore terputus');
+    emit('config');
+  }
+
+  async function tambahLog(aksi, detail, oleh){
+    if(mode === 'demo'){
+      store.log.unshift({ id:'l' + Date.now() + Math.random().toString(16).slice(2,6), aksi, detail, oleh: oleh || '-', at: new Date() });
+      if(store.log.length > 80) store.log.pop();
+      emit('log');
       return;
     }
+    if(mode !== 'live') return;
+    try{
+      const { collection, doc, setDoc, serverTimestamp } = fs;
+      await setDoc(doc(collection(db, 'log')), { aksi, detail, oleh: oleh || '-', at: serverTimestamp() });
+    }catch(e){ console.warn('Log gagal disimpan:', e); }
   }
-  if (APP.role === 'ekspedisi') bindEkspedisiPage();
-  if (APP.role === 'venus') bindVenusPage();
-  if (APP.role === 'admin') buildAdminPage();
-  if (DEMO_FLAG) { enableDemo('Anda membuka dengan ?demo=1'); return; }
-  try { await initDb(); }
-  catch (e) {
-    console.error(e);
-    enableDemo('Firebase tidak dapat dijangkau dari perangkat ini (offline?)');
+
+  async function daftar(plate, tipe, ekspedisi){
+    if(mode === 'demo'){
+      if(!store.config.daftarOpen) throw new Error('Pendaftaran sedang DITUTUP oleh Admin.');
+      store.seq = (store.seq || 0) + 1;
+      const item = { id:'u' + Date.now() + Math.random().toString(16).slice(2,6), plat:plate, tipe, ekspedisi, noUrut: store.seq, status:'menunggu', createdAt:new Date(), enteredAt:null, batalAt:null, batalAlasan:'' };
+      store.antrian.push(item);
+      store.antrian.sort((a,b) => a.noUrut - b.noUrut);
+      emit('antrian');
+      return item.noUrut;
+    }
+    const { runTransaction, doc, collection, serverTimestamp } = fs;
+    return runTransaction(db, async tx => {
+      const cntRef = doc(db, 'config', 'counter');
+      const c = await tx.get(cntRef);
+      const n = ((c.exists() && Number(c.data().nilai)) || 0) + 1;
+      tx.set(cntRef, { nilai: n });
+      const aRef = doc(collection(db, 'antrian'));
+      tx.set(aRef, { plat: plate, tipe: tipe, ekspedisi: ekspedisi, noUrut: n, status: 'menunggu', createdAt: serverTimestamp() });
+      return n;
+    });
+  }
+
+  async function masuk(id, oleh){
+    if(mode === 'demo'){
+      const it = store.antrian.find(x => x.id === id);
+      if(!it) throw new Error('Unit tidak ditemukan.');
+      if(it.status !== 'menunggu') throw new Error('Unit sudah diproses sebelumnya.');
+      if(!store.config.masukOpen) throw new Error('Perintah MASUK sedang DITUTUP oleh Admin.');
+      it.status = 'masuk';
+      it.enteredAt = new Date();
+      emit('antrian');
+      tambahLog('MASUK', it.plat + ' (' + it.ekspedisi + ' · ' + it.tipe + ')', oleh || 'THE UNI VENUS');
+      return true;
+    }
+    const { doc, updateDoc, serverTimestamp } = fs;
+    await updateDoc(doc(db, 'antrian', id), { status: 'masuk', enteredAt: serverTimestamp() });
+    tambahLog('MASUK', '', oleh || 'THE UNI VENUS');
+    return true;
+  }
+
+  async function batalkan(id, alasan, oleh){
+    if(mode === 'demo'){
+      const it = store.antrian.find(x => x.id === id);
+      if(!it) throw new Error('Unit tidak ditemukan.');
+      if(it.status !== 'menunggu') throw new Error('Unit sudah diproses sebelumnya.');
+      it.status = 'batal';
+      it.batalAt = new Date();
+      it.batalAlasan = alasan || '';
+      emit('antrian');
+      tambahLog('BATAL', it.plat + ' (' + it.ekspedisi + ')' + (alasan ? ' — ' + alasan : ''), oleh || 'ADMIN');
+      return true;
+    }
+    const { doc, updateDoc, serverTimestamp } = fs;
+    await updateDoc(doc(db, 'antrian', id), { status: 'batal', batalAt: serverTimestamp(), batalAlasan: (alasan || 'Tanpa keterangan') });
+    tambahLog('BATAL', alasan || 'Tanpa keterangan', oleh || 'ADMIN');
+    return true;
+  }
+
+  async function aturAkses(patch, oleh){
+    if(mode === 'demo'){
+      Object.assign(store.config, patch, { updatedAt: new Date() });
+      emit('config');
+      const bag = [];
+      if(patch.daftarOpen !== undefined) bag.push('Pendaftaran ' + (patch.daftarOpen ? 'DIBUKA' : 'DITUTUP'));
+      if(patch.masukOpen !== undefined) bag.push('MASUK ' + (patch.masukOpen ? 'DIBUKA' : 'DITUTUP'));
+      tambahLog('AKSES', bag.join('; '), oleh || 'ADMIN');
+      return true;
+    }
+    const { doc, setDoc, serverTimestamp } = fs;
+    await setDoc(doc(db, 'config', 'system'), Object.assign({}, patch, { updatedAt: serverTimestamp() }), { merge: true });
+    return true;
+  }
+
+  function watch(k, f){ subs[k].add(f); try{ f(); }catch(e){ console.error(e); } return () => subs[k].delete(f); }
+
+  boot();
+  return {
+    get mode(){ return mode; },
+    get lastErr(){ return lastErr; },
+    get demo(){ return DEMO; },
+    data, watch, daftar, masuk, batalkan, aturAkses, tambahLog
+  };
+})();
+/* akses konvenien dari konsol / pengujian */
+window.Backend = Backend;
+
+/* ---------- Banner koneksi & status akses ---------- */
+function renderBannerKoneksi(){
+  const el = document.getElementById('bannerKoneksi');
+  if(!el) return;
+  if(Backend.mode === 'error'){
+    el.hidden = false;
+    el.className = 'banner err';
+    el.innerHTML = icon('alert') + '<div><strong>Koneksi bermasalah.</strong> ' + esc(Backend.lastErr) +
+      ' <button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="location.reload()">Muat ulang</button></div>';
+  } else if(Backend.demo){
+    el.hidden = false;
+    el.className = 'banner demo';
+    el.innerHTML = icon('alert') + '<div><strong>Mode Demo (pratinjau).</strong> File dibuka langsung dari komputer, jadi data hanya tersimpan sementara di browser ini dan tidak tersambung ke Firebase. Upload file ini ke GitHub / hosting (https) agar aplikasi live dan data tersimpan permanen.</div>';
+  } else {
+    el.hidden = true;
   }
 }
-boot();
+function pillStatus(nama, on){
+  return '<span class="pill ' + (on ? 'on' : 'off') + '"><span class="dot"></span>' + esc(nama) + ': ' + (on ? 'BUKA' : 'TUTUP') + '</span>';
+}
+setInterval(renderBannerKoneksi, 3000);
+renderBannerKoneksi();
+
+
+const store = Backend.data();
+let fCari = '', fEksp = 'SEMUA', fTipe = 'SEMUA', fRiwayat = 'hari';
+
+async function toggleAkses(kunci, checked, nama){
+  try{
+    await Backend.aturAkses(Object.fromEntries([[kunci, checked]]), 'ADMIN');
+    toast(nama + ' ' + (checked ? 'DIBUKA' : 'DITUTUP') + '. Tercatat di Log Sistem.', checked ? 'ok' : 'err');
+  }catch(err){ toast(pesanGagal(err), 'err'); }
+}
+document.getElementById('swDaftar').addEventListener('change', e => toggleAkses('daftarOpen', e.target.checked, 'Pendaftaran (DAFTAR)'));
+document.getElementById('swMasuk').addEventListener('change', e => toggleAkses('masukOpen', e.target.checked, 'Perintah MASUK'));
+
+document.getElementById('fCari').addEventListener('input', e => { fCari = e.target.value.trim().toUpperCase(); renderSemua(); });
+document.getElementById('fEksp').addEventListener('change', e => { fEksp = e.target.value; renderSemua(); });
+document.getElementById('fRiwayat').addEventListener('change', e => { fRiwayat = e.target.value; renderSemua(); });
+document.querySelectorAll('#fTipe .chip-f').forEach(c => c.addEventListener('click', () => {
+  document.querySelectorAll('#fTipe .chip-f').forEach(x => x.classList.remove('aktif'));
+  c.classList.add('aktif');
+  fTipe = c.dataset.tipe;
+  renderSemua();
+}));
+
+async function batalkanUnit(x){
+  const alasan = await konfirmasi({
+    judul: 'Batalkan Entri',
+    pesan: 'Batalkan <strong class="mono">' + esc(x.plat) + '</strong> (' + esc(x.ekspedisi) + ' · ' + esc(x.tipe) + ') dari antrian? Unit hilang dari daftar, nomor di bawahnya naik otomatis, dan aksi ini tercatat di Log Sistem.',
+    teksOk: 'YA — BATALKAN', bahaya: true,
+    inputLabel: 'Alasan pembatalan (opsional)', inputPlaceholder: 'Contoh: salah input plat'
+  });
+  if(!alasan) return;
+  try{
+    await Backend.batalkan(x.id, alasan, 'ADMIN');
+    toast(x.plat + ' dibatalkan. Nomor di bawahnya naik otomatis.', 'ok');
+  }catch(err){ toast(pesanGagal(err), 'err'); }
+}
+
+function barisAdmin(x, pos){
+  return '<div class="qrow' + (pos === 1 ? ' depan' : '') + '">' +
+    '<span class="pos">' + pos + '</span>' +
+    '<div class="qmain"><span class="plat">' + esc(x.plat) + '</span>' +
+    '<span class="qmeta">Didaftarkan ' + jam(x.createdAt) + ' · No. urut asli #' + x.noUrut + '</span></div>' +
+    '<div class="qaksi">' + chipTipe(x.tipe) + chipEkspedisi(x.ekspedisi) +
+    '<button class="btn btn-danger btn-sm" data-batal="' + x.id + '">Batalkan</button></div></div>';
+}
+
+function renderSemua(){
+  const q = antrianAktif(store.antrian);
+  const today = kunciHari(new Date());
+  const tampil = q.map((x, i) => ({ x: x, pos: i + 1 })).filter(o =>
+    (fEksp === 'SEMUA' || o.x.ekspedisi === fEksp) &&
+    (fTipe === 'SEMUA' || o.x.tipe === fTipe) &&
+    (!fCari || o.x.plat.indexOf(fCari) >= 0)
+  );
+  const g = document.getElementById('daftarAntrian');
+  g.innerHTML = !q.length ? '<div class="kosong">' + icon('inbox') + 'Antrian DO kosong — belum ada pendaftaran.</div>'
+    : (!tampil.length ? '<div class="kosong">' + icon('search') + 'Tidak ada unit yang cocok dengan filter.</div>'
+    : tampil.map(o => barisAdmin(o.x, o.pos)).join(''));
+  document.getElementById('cntAntrian').textContent = q.length + ' unit menunggu';
+  g.querySelectorAll('[data-batal]').forEach(btn => btn.addEventListener('click', () => {
+    const x = q.find(v => v.id === btn.dataset.batal);
+    if(x) batalkanUnit(x);
+  }));
+  const rows = SEMUA_EKSPEDISI.map(e => {
+    const m = store.antrian.filter(x => x.ekspedisi === e);
+    return '<tr><td>' + chipEkspedisi(e) + '</td>' +
+      '<td class="num">' + m.filter(x => kunciHari(x.createdAt) === today).length + '</td>' +
+      '<td class="num">' + m.filter(x => x.status === 'menunggu').length + '</td>' +
+      '<td class="num">' + m.filter(x => x.status === 'masuk' && kunciHari(x.enteredAt) === today).length + '</td>' +
+      '<td class="num">' + m.filter(x => x.status === 'batal' && kunciHari(x.batalAt) === today).length + '</td></tr>';
+  }).join('');
+  const tot = f => store.antrian.filter(f).length;
+  document.getElementById('tblEksp').innerHTML =
+    '<thead><tr><th>Ekspedisi</th><th>Terdaftar</th><th>Menunggu</th><th>Masuk</th><th>Batal</th></tr></thead><tbody>' + rows + '</tbody>' +
+    '<tfoot><tr><td>TOTAL</td>' +
+    '<td class="num">' + tot(x => kunciHari(x.createdAt) === today) + '</td>' +
+    '<td class="num">' + q.length + '</td>' +
+    '<td class="num">' + tot(x => x.status === 'masuk' && kunciHari(x.enteredAt) === today) + '</td>' +
+    '<td class="num">' + tot(x => x.status === 'batal' && kunciHari(x.batalAt) === today) + '</td></tr></tfoot>';
+  document.getElementById('tblTipe').innerHTML =
+    '<thead><tr><th>Tipe Unit</th><th>Menunggu</th><th>Masuk Hari Ini</th><th>Total Hari Ini</th></tr></thead><tbody>' +
+    TIPE_UNIT.map(t => {
+      const m = store.antrian.filter(x => x.tipe === t);
+      return '<tr><td>' + chipTipe(t) + '</td>' +
+        '<td class="num">' + m.filter(x => x.status === 'menunggu').length + '</td>' +
+        '<td class="num">' + m.filter(x => x.status === 'masuk' && kunciHari(x.enteredAt) === today).length + '</td>' +
+        '<td class="num">' + m.filter(x => kunciHari(x.createdAt) === today).length + '</td></tr>';
+    }).join('') + '</tbody>';
+  const riwayat = store.antrian.filter(x => x.status !== 'menunggu')
+    .map(x => ({ x: x, at: x.enteredAt || x.batalAt || x.createdAt }))
+    .sort((a,b) => b.at - a.at);
+  const tampilR = riwayat.filter(o => {
+    if(fRiwayat === 'hari') return kunciHari(o.at) === today;
+    if(fRiwayat === '7hari') return (Date.now() - o.at.getTime()) <= 7 * 86400000;
+    return true;
+  }).slice(0, 300);
+  const r = document.getElementById('riwayatList');
+  r.innerHTML = !tampilR.length ? '<div class="kosong">' + icon('inbox') + 'Belum ada riwayat untuk rentang waktu ini.</div>'
+    : tampilR.map(o =>
+      '<div class="qrow"><span class="pos kosong-pos">' + (o.x.status === 'masuk' ? icon('check') : icon('x')) + '</span>' +
+      '<div class="qmain"><span class="plat">' + esc(o.x.plat) + '</span>' +
+      '<span class="qmeta">' + (o.x.status === 'masuk' ? 'MASUK' : 'DIBATALKAN') + ' · ' + tglPendek(o.at) + ' ' + jam(o.at) + ' · No. urut asli #' + o.x.noUrut +
+      (o.x.batalAlasan ? ' · ' + esc(o.x.batalAlasan) : '') + '</span></div>' +
+      '<div class="qaksi">' + chipTipe(o.x.tipe) + chipEkspedisi(o.x.ekspedisi) +
+      (o.x.status === 'masuk' ? '<span class="chip chip-info">Masuk</span>' : '<span class="chip chip-err">Batal</span>') + '</div></div>'
+    ).join('');
+  const lg = store.log;
+  document.getElementById('cntLog').textContent = lg.length + ' catatan';
+  document.getElementById('logList').innerHTML = !lg.length
+    ? '<div class="kosong">' + icon('inbox') + 'Belum ada aktivitas tercatat.</div>'
+    : lg.slice(0, 50).map(x =>
+      '<div class="qrow"><span class="pos kosong-pos">' + icon('clock') + '</span>' +
+      '<div class="qmain"><span class="plat" style="font-size:14px">' + esc(x.aksi) + ' — ' + esc(x.detail || '(tanpa detail)') + '</span>' +
+      '<span class="qmeta">oleh ' + esc(x.oleh) + ' · ' + tglPendek(x.at) + ' ' + jamDetik(x.at) + '</span></div>' +
+      '<div class="qaksi"><span class="chip ' + (x.aksi === 'MASUK' ? 'chip-ok' : (x.aksi === 'BATAL' ? 'chip-err' : 'chip-info')) + '">' + esc(x.aksi) + '</span></div></div>'
+    ).join('');
+  document.getElementById('stMenunggu').textContent = q.length;
+  document.getElementById('stDaftar').textContent = tot(x => kunciHari(x.createdAt) === today);
+  document.getElementById('stMasuk').textContent = tot(x => x.status === 'masuk' && kunciHari(x.enteredAt) === today);
+  document.getElementById('stBatal').textContent = tot(x => x.status === 'batal' && kunciHari(x.batalAt) === today);
+}
+
+function renderConfig(){
+  const el = document.getElementById('pillsAkses');
+  if(el) el.innerHTML = pillStatus('Daftar', store.config.daftarOpen) + pillStatus('Masuk DO', store.config.masukOpen);
+  document.getElementById('swDaftar').checked = store.config.daftarOpen;
+  document.getElementById('swMasuk').checked = store.config.masukOpen;
+  document.getElementById('aksesUpdate').textContent = store.config.updatedAt ? 'Terakhir diubah ' + jamDetik(store.config.updatedAt) : '—';
+  renderBannerKoneksi();
+}
+
+Backend.watch('config', renderConfig);
+Backend.watch('antrian', renderSemua);
+Backend.watch('log', renderSemua);
+pasangJam('jamLive');
+const _tglEl = document.getElementById('tglLive');
+if(_tglEl) _tglEl.textContent = tglPanjang(new Date());
+
 </script>
 </body>
 </html>
