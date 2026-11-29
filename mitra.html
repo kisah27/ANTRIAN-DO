@@ -243,6 +243,13 @@ h1{font-size:clamp(24px,5vw,34px);font-weight:800;letter-spacing:-.01em;line-hei
 }
 .kosong svg{width:26px;height:26px;opacity:.6}
 
+/* ===== Kartu antrian per tipe (tiga antrian terpisah) ===== */
+.grid-3col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.kartu-tipe{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.kartu-tipe .kt-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kartu-tipe .kt-head .cnt{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--emerald);font-weight:700}
+.kartu-tipe .kosong{padding:20px 10px;font-size:12px}
+
 /* ===== Tabel ===== */
 .tbl-scroll{overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:13px}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
@@ -337,6 +344,7 @@ details.eksp .dalam{padding:4px 16px 14px}
 /* ===== Responsif ===== */
 @media (max-width:760px){
   .grid-2col{grid-template-columns:1fr}
+  .grid-3col{grid-template-columns:1fr}
   .hero-row{flex-direction:column;align-items:flex-start}
   .jam-kotak{align-items:flex-start}
   .qrow{padding:11px 12px;gap:10px}
@@ -358,7 +366,7 @@ details.eksp .dalam{padding:4px 16px 14px}
     <div>
       <p class="kicker">Pendaftaran Antrian Delivery Order</p>
       <h1>Ekspedisi Mitra</h1>
-      <p class="lede">Daftarkan unit ke rekap antrian DO, pantau posisi unit Anda per tipe (CDE / CDD / CDD LONG), dan lihat antrian semua ekspedisi secara langsung. Entri tidak dapat diubah setelah terdaftar.</p>
+      <p class="lede">Daftarkan unit ke antrian DO &mdash; CDE, CDD, dan CDD LONG memiliki <strong>antrian dan nomor urut terpisah</strong> &mdash; pantau posisi unit Anda, dan lihat antrian semua ekspedisi secara langsung. Entri tidak dapat diubah setelah terdaftar.</p>
     </div>
     <div class="jam-kotak"><span class="jam" id="jamLive">--:--:--</span><span class="jam-tgl" id="tglLive">&mdash;</span></div>
   </section>
@@ -379,7 +387,7 @@ details.eksp .dalam{padding:4px 16px 14px}
           <button type="button" class="seg-btn" data-tipe="CDD LONG">CDD LONG</button>
         </div>
         <button class="btn btn-primary btn-besar" id="btnDaftar" type="submit">DAFTAR &mdash; Masukkan ke Antrian</button>
-        <p class="hint">Nomor urut diberikan otomatis sesuai antrian yang sudah ada. Setelah terdaftar, unit masuk ke Daftar Unit Saya dan rekap antrian bersama.</p>
+        <p class="hint">Nomor urut diberikan otomatis <strong>per tipe unit</strong> &mdash; setiap tipe punya antrian sendiri. Setelah terdaftar, unit masuk ke Daftar Unit Saya dan rekap antrian bersama.</p>
       </form>
     </div>
     <div class="card">
@@ -387,7 +395,7 @@ details.eksp .dalam{padding:4px 16px 14px}
       <h2>Ringkasan Ekspedisi</h2>
       <div class="statgrid">
         <div class="stat"><span class="stat-num" id="stMenunggu">0</span><span class="stat-lbl">Unit saya menunggu</span></div>
-        <div class="stat"><span class="stat-num" id="stPosisi">&mdash;</span><span class="stat-lbl">Posisi terdepan saya</span></div>
+        <div class="stat"><span class="stat-num" id="stPosisi">&mdash;</span><span class="stat-lbl">Posisi terdepan (antrian tipenya)</span></div>
         <div class="stat"><span class="stat-num" id="stMasuk">0</span><span class="stat-lbl">Unit saya masuk hari ini</span></div>
         <div class="stat"><span class="stat-num" id="stTotal">0</span><span class="stat-lbl">Antrian aktif (semua)</span></div>
       </div>
@@ -399,7 +407,7 @@ details.eksp .dalam{padding:4px 16px 14px}
     <div id="unitSaya"></div>
   </section>
   <section class="card">
-    <div class="card-head"><div><p class="kicker">Rekap langsung</p><h2>Antrian DO &mdash; Semua Ekspedisi</h2></div><span class="chip" id="cntAntrian">0 unit menunggu</span></div>
+    <div class="card-head"><div><p class="kicker">Rekap langsung</p><h2>Antrian DO per Tipe &mdash; Semua Ekspedisi</h2></div><span class="chip" id="cntAntrian">0 unit menunggu</span></div>
     <div id="antrianGlobal"></div>
     <p class="hint hint-foot">Daftar ini untuk dipantau bersama &mdash; tanpa tombol perintah. Perintah <strong>MASUK</strong> hanya di halaman The Uni Venus.</p>
   </section>
@@ -533,14 +541,21 @@ function konfirmasi(op){
   });
 }
 
-/* ---------- Helper antrian ---------- */
+/* ---------- Helper antrian (TERPISAH PER TIPE UNIT) ---------- */
 function antrianAktif(arr){
   return arr.filter(x => x.status === 'menunggu').sort((a,b) => a.noUrut - b.noUrut);
 }
+function antrianTipe(arr, tipe){
+  return arr.filter(x => x.status === 'menunggu' && x.tipe === tipe).sort((a,b) => a.noUrut - b.noUrut);
+}
 function posisiDalam(arr, id){
-  const q = antrianAktif(arr);
-  const i = q.findIndex(x => x.id === id);
+  const x = arr.find(v => v.id === id);
+  if(!x || x.status !== 'menunggu') return null;
+  const i = antrianTipe(arr, x.tipe).findIndex(v => v.id === id);
   return i < 0 ? null : (i + 1);
+}
+function cntNama(tipe){
+  return tipe === 'CDD LONG' ? 'counterCDDL' : ('counter' + tipe);
 }
 function chipTipe(t){
   const kelas = t === 'CDE' ? 'ct-cde' : (t === 'CDD' ? 'ct-cdd' : 'ct-cddl');
@@ -568,7 +583,7 @@ const Backend = (() => {
     antrian: [],
     config: { daftarOpen: true, masukOpen: true, updatedAt: null },
     log: [],
-    seq: 0
+    seq: { CDE: 0, CDD: 0, 'CDD LONG': 0 }
   };
   const toStamp = v => (v && typeof v.toDate === 'function') ? v.toDate() : (v instanceof Date ? v : null);
 
@@ -599,9 +614,11 @@ const Backend = (() => {
     const sysRef = doc(db, 'config', 'system');
     const s = await getDoc(sysRef);
     if(!s.exists()) await setDoc(sysRef, { daftarOpen: true, masukOpen: true, updatedAt: serverTimestamp() });
-    const cntRef = doc(db, 'config', 'counter');
-    const c = await getDoc(cntRef);
-    if(!c.exists()) await setDoc(cntRef, { nilai: 0 });
+    for(const t of TIPE_UNIT){
+      const cntRef = doc(db, 'config', cntNama(t));
+      const c = await getDoc(cntRef);
+      if(!c.exists()) await setDoc(cntRef, { nilai: 0 });
+    }
   }
 
   function pasangListener(){
@@ -642,8 +659,8 @@ const Backend = (() => {
   async function daftar(plate, tipe, ekspedisi){
     if(mode === 'demo'){
       if(!store.config.daftarOpen) throw new Error('Pendaftaran sedang DITUTUP oleh Admin.');
-      store.seq = (store.seq || 0) + 1;
-      const item = { id:'u' + Date.now() + Math.random().toString(16).slice(2,6), plat:plate, tipe, ekspedisi, noUrut: store.seq, status:'menunggu', createdAt:new Date(), enteredAt:null, batalAt:null, batalAlasan:'' };
+      store.seq[tipe] = (store.seq[tipe] || 0) + 1;
+      const item = { id:'u' + Date.now() + Math.random().toString(16).slice(2,6), plat:plate, tipe, ekspedisi, noUrut: store.seq[tipe], status:'menunggu', createdAt:new Date(), enteredAt:null, batalAt:null, batalAlasan:'' };
       store.antrian.push(item);
       store.antrian.sort((a,b) => a.noUrut - b.noUrut);
       emit('antrian');
@@ -651,7 +668,7 @@ const Backend = (() => {
     }
     const { runTransaction, doc, collection, serverTimestamp } = fs;
     return runTransaction(db, async tx => {
-      const cntRef = doc(db, 'config', 'counter');
+      const cntRef = doc(db, 'config', cntNama(tipe));
       const c = await tx.get(cntRef);
       const n = ((c.exists() && Number(c.data().nilai)) || 0) + 1;
       tx.set(cntRef, { nilai: n });
@@ -778,7 +795,7 @@ document.getElementById('formDaftar').addEventListener('submit', async e => {
   elBtn.disabled = true;
   try{
     const n = await Backend.daftar(plat, tipeDipilih, EKSPEDISI);
-    toast(plat + ' terdaftar di antrian DO — Nomor urut ' + n + '.', 'ok');
+    toast(plat + ' terdaftar di antrian ' + tipeDipilih + ' — Nomor urut ' + n + '.', 'ok');
     elPlat.value = ''; elPlat.focus();
   }catch(err){ toast(pesanGagal(err), 'err'); }
   elBtn.disabled = false;
@@ -815,9 +832,10 @@ function renderSemua(){
   let totalSaya = 0, html = '';
   TIPE_UNIT.forEach(t => {
     const grp = mine.filter(x => x.tipe === t).sort((a,b) => {
-      const pa = a.status === 'menunggu' ? posisiDalam(store.antrian, a.id) : 9999;
-      const pb = b.status === 'menunggu' ? posisiDalam(store.antrian, b.id) : 9999;
-      if(pa !== pb) return pa - pb;
+      const wa = a.status === 'menunggu' ? 0 : 1;
+      const wb = b.status === 'menunggu' ? 0 : 1;
+      if(wa !== wb) return wa - wb;
+      if(!wa) return a.noUrut - b.noUrut;
       const ta = a.enteredAt || a.batalAt || a.createdAt;
       const tb = b.enteredAt || b.batalAt || b.createdAt;
       return tb - ta;
@@ -838,9 +856,16 @@ function renderSemua(){
   document.getElementById('unitSaya').innerHTML = html;
   document.getElementById('cntSaya').textContent = totalSaya + ' unit';
   const g = document.getElementById('antrianGlobal');
-  g.innerHTML = q.length ? q.map((x, i) => barisGlobal(x, i + 1)).join('')
-    : '<div class="kosong">' + icon('inbox') + 'Antrian DO kosong — belum ada unit yang mendaftar.</div>';
-  document.getElementById('cntAntrian').textContent = q.length + ' unit menunggu';
+  let gh = '';
+  TIPE_UNIT.forEach(t => {
+    const qt = antrianTipe(store.antrian, t);
+    gh += '<div class="grup"><h3 class="grup-h">Antrian ' + esc(t) + '<span class="cnt">' + qt.length + ' menunggu</span></h3>';
+    gh += qt.length ? qt.map((x, i) => barisGlobal(x, i + 1)).join('')
+      : '<div class="kosong">' + icon('inbox') + 'Antrian ' + esc(t) + ' kosong — belum ada unit tipe ini.</div>';
+    gh += '</div>';
+  });
+  g.innerHTML = gh;
+  document.getElementById('cntAntrian').textContent = q.length + ' menunggu · 3 antrian terpisah';
   const today = kunciHari(new Date());
   document.getElementById('stMenunggu').textContent = mine.filter(x => x.status === 'menunggu').length;
   const posisi = mine.map(x => posisiDalam(store.antrian, x.id)).filter(p => p !== null);
