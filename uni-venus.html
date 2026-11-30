@@ -681,12 +681,15 @@ const Backend = (() => {
       emit('antrian');
       return item.noUrut;
     }
-    const { runTransaction, doc, collection, serverTimestamp, query, where } = fs;
+    const { runTransaction, doc, collection, serverTimestamp, query, where, getDocs } = fs;
+    // Anti daftar ganda: plat yang masih 'menunggu' tidak boleh masuk antrian lagi.
+    // Pemeriksaan dilakukan SEBELUM transaksi — SDK web Firestore tidak mendukung
+    // pembacaan query DI DALAM transaksi (tx.get(query) melempar
+    // "Cannot read properties of undefined (reading 'path')").
+    const cek = await getDocs(query(collection(db, 'antrian'), where('plat', '==', plate)));
+    const dup = cek.docs.map(d => d.data()).find(d => d.status === 'menunggu');
+    if(dup) throw new Error('Plat ' + plate + ' masih menunggu di antrian ' + (dup.tipe || '') + ' (No. ' + (dup.noUrut || '?') + ') — tidak perlu mendaftar dua kali.');
     return runTransaction(db, async tx => {
-      // Anti daftar ganda: plat yang masih 'menunggu' tidak boleh masuk antrian lagi.
-      const cek = await tx.get(query(collection(db, 'antrian'), where('plat', '==', plate)));
-      const dup = cek.docs.map(d => d.data()).find(d => d.status === 'menunggu');
-      if(dup) throw new Error('Plat ' + plate + ' masih menunggu di antrian ' + (dup.tipe || '') + ' (No. ' + (dup.noUrut || '?') + ') — tidak perlu mendaftar dua kali.');
       const cntRef = doc(db, 'config', cntNama(tipe));
       const c = await tx.get(cntRef);
       const n = ((c.exists() && Number(c.data().nilai)) || 0) + 1;
