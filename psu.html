@@ -149,6 +149,23 @@ h1{font-size:clamp(24px,5vw,34px);font-weight:800;letter-spacing:-.01em;line-hei
 .banner.ok{background:var(--emerald-soft);border-color:var(--emerald-line);color:var(--emerald-strong)}
 .banner .btn{margin-left:auto}
 
+/* ===== Notifikasi MASUK (plat berkedip + tombol WA) ===== */
+.notif-wrap{display:flex;flex-direction:column;gap:10px}
+.notif-bar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;
+  border:1.5px solid var(--emerald-strong);border-radius:16px;background:var(--emerald-soft);
+  animation:kedipLingkar 1.15s ease-in-out infinite;
+}
+.notif-ic{
+  width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:13px;color:#fff;
+  background:linear-gradient(135deg,var(--btn1),var(--btn2));
+}
+.notif-ic svg{width:22px;height:22px}
+.notif-main{display:flex;flex-direction:column;gap:3px;min-width:170px;flex:1}
+.plat-kedip{animation:kedipTeks 1s ease-in-out infinite;color:var(--emerald-strong)}
+@keyframes kedipLingkar{0%{box-shadow:0 0 0 0 var(--emerald-soft)}100%{box-shadow:0 0 0 13px transparent}}
+@keyframes kedipTeks{0%,100%{opacity:1}50%{opacity:.25}}
+
 /* ===== Stat ===== */
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .stat{background:var(--surface2);border:1px solid var(--border);border-radius:13px;padding:14px;display:flex;flex-direction:column;gap:4px}
@@ -366,12 +383,13 @@ details.eksp .dalam{padding:4px 16px 14px}
     <div>
       <p class="kicker">Pendaftaran Antrian Delivery Order</p>
       <h1>Ekspedisi PSU</h1>
-      <p class="lede">Daftarkan unit ke antrian DO &mdash; CDE, CDD, dan CDD LONG memiliki <strong>antrian dan nomor urut terpisah</strong> &mdash; pantau posisi unit Anda, dan lihat antrian semua ekspedisi secara langsung. Unit yang dipanggil <strong>MASUK</strong> turun ke bagian paling bawah halaman tanpa nomor antrian, dan tinggal diklik tombol <strong>DAFTAR</strong> untuk mengantre lagi.</p>
+      <p class="lede">Daftarkan unit ke antrian DO &mdash; CDE, CDD, dan CDD LONG memiliki <strong>antrian dan nomor urut terpisah</strong> &mdash; pantau posisi unit Anda, dan lihat antrian semua ekspedisi secara langsung. Unit yang dipanggil <strong>MASUK</strong> turun ke bagian paling bawah halaman tanpa nomor antrian, dan tinggal diklik tombol <strong>DAFTAR</strong> untuk mengantre lagi. Saat unit Anda dipanggil masuk, <strong>bar notifikasi berkedip + tombol WA</strong> muncul di bagian atas halaman untuk segera memberi tahu supir lewat grup WhatsApp.</p>
     </div>
     <div class="jam-kotak"><span class="jam" id="jamLive">--:--:--</span><span class="jam-tgl" id="tglLive">&mdash;</span></div>
   </section>
   <div id="bannerKoneksi" class="banner" hidden></div>
   <div id="bannerTutup" class="banner warn" hidden></div>
+  <div id="notifMasuk" class="notif-wrap" hidden></div>
   <section class="grid-2col">
     <div class="card">
       <p class="kicker">Formulir</p>
@@ -459,7 +477,8 @@ const ICONS = {
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z"/></svg>',
-  stamp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h14"/><path d="M8 17v-2a5 5 0 1 1 8 0v2h1a3 3 0 0 1 3 3H4a3 3 0 0 1 3-3h1Z"/></svg>'
+  stamp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h14"/><path d="M8 17v-2a5 5 0 1 1 8 0v2h1a3 3 0 0 1 3 3H4a3 3 0 0 1 3-3h1Z"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>'
 };
 function icon(n){ return ICONS[n] || ''; }
 
@@ -612,11 +631,12 @@ const Backend = (() => {
   let mode = DEMO ? 'demo' : 'live';
   let lastErr = '';
   let fs = null, db = null;
-  const subs = { antrian: new Set(), config: new Set(), log: new Set() };
+  const subs = { antrian: new Set(), config: new Set(), log: new Set(), notif: new Set() };
   const store = {
     antrian: [],
     config: { daftarOpen: true, masukOpen: true, updatedAt: null },
     log: [],
+    notif: [],
     seq: { CDE: 0, CDD: 0, 'CDD LONG': 0 }
   };
   const toStamp = v => (v && typeof v.toDate === 'function') ? v.toDate() : (v instanceof Date ? v : null);
@@ -625,7 +645,7 @@ const Backend = (() => {
   function data(){ return store; }
 
   async function boot(){
-    if(DEMO){ emit('config'); emit('antrian'); emit('log'); return; }
+    if(DEMO){ emit('config'); emit('antrian'); emit('log'); emit('notif'); return; }
     try{
       const [appMod, fsMod] = await Promise.all([
         import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
@@ -666,6 +686,12 @@ const Backend = (() => {
     onSnapshot(query(collection(db, 'log'), orderBy('at', 'desc'), limit(80)),
       s => { store.log = s.docs.map(d => { const x = d.data(); return { id:d.id, aksi:x.aksi||'', detail:x.detail||'', oleh:x.oleh||'', at:toStamp(x.at) }; }); emit('log'); },
       e => gagal(e));
+    // Notifikasi MASUK (sumber plat berkedip + tombol WA di halaman ekspedisi).
+    // Gagal di sini TIDAK mematikan aplikasi (beda dengan listener lain) —
+    // biasanya karena Rules v4 belum di-publish; hanya kedipan yang tidak aktif.
+    onSnapshot(query(collection(db, 'notif'), orderBy('at', 'desc'), limit(30)),
+      s => { store.notif = s.docs.map(d => { const x = d.data(); return { id:d.id, plat:x.plat||'', tipe:x.tipe||'', ekspedisi:x.ekspedisi||'', antrianId:x.antrianId||'', ack:x.ack === true, ackBy:x.ackBy||'', at:toStamp(x.at), ackAt:toStamp(x.ackAt) }; }); emit('notif'); },
+      e => console.warn('Notifikasi MASUK tidak aktif (publish Rules v4 di Firebase Console):', e));
   }
 
   function gagal(e){
@@ -739,6 +765,35 @@ const Backend = (() => {
     return true;
   }
 
+  /* Notifikasi MASUK: dibuat oleh halaman The Uni Venus tepat setelah MASUK
+     berhasil. Halaman ekspedisi pemilik unit menampilkan bar berkedip + tombol
+     WA; tandaiNotif (ack) yang menghentikan kedipan di SEMUA perangkat.      */
+  async function kirimNotif(x){
+    if(mode === 'demo'){
+      store.notif.unshift({ id:'n' + Date.now() + Math.random().toString(16).slice(2,6), plat:x.plat, tipe:x.tipe, ekspedisi:x.ekspedisi, antrianId:x.id, ack:false, ackBy:'', at:new Date(), ackAt:null });
+      if(store.notif.length > 30) store.notif.pop();
+      emit('notif');
+      return true;
+    }
+    const { collection, doc, setDoc, serverTimestamp } = fs;
+    await setDoc(doc(collection(db, 'notif')), { plat: x.plat, tipe: x.tipe, ekspedisi: x.ekspedisi, antrianId: x.id, ack: false, at: serverTimestamp() });
+    return true;
+  }
+
+  async function tandaiNotif(id, oleh){
+    if(mode === 'demo'){
+      const it = store.notif.find(n => n.id === id);
+      if(!it) throw new Error('Notifikasi tidak ditemukan.');
+      if(it.ack) return true;
+      it.ack = true; it.ackBy = oleh || '-'; it.ackAt = new Date();
+      emit('notif');
+      return true;
+    }
+    const { doc, updateDoc, serverTimestamp } = fs;
+    await updateDoc(doc(db, 'notif', id), { ack: true, ackBy: oleh || '-', ackAt: serverTimestamp() });
+    return true;
+  }
+
   async function batalkan(id, alasan, oleh){
     if(mode === 'demo'){
       const it = store.antrian.find(x => x.id === id);
@@ -779,7 +834,7 @@ const Backend = (() => {
     get mode(){ return mode; },
     get lastErr(){ return lastErr; },
     get demo(){ return DEMO; },
-    data, watch, daftar, masuk, batalkan, aturAkses, tambahLog
+    data, watch, daftar, masuk, batalkan, aturAkses, tambahLog, kirimNotif, tandaiNotif
   };
 })();
 /* akses konvenien dari konsol / pengujian */
@@ -874,14 +929,52 @@ function barisGlobal(x, pos){
    tombol DAFTAR untuk mendaftarkan ulang — sekali klik langsung ke antrian. */
 function barisSudahMasuk(x){
   const ulang = sedangAntre(store.antrian, x.plat);
+  const kedip = store.notif.some(n => !n.ack && n.antrianId === x.id);
   return '<div class="qrow">' +
     '<span class="pos kosong-pos">' + icon('check') + '</span>' +
-    '<div class="qmain"><span class="plat">' + esc(x.plat) + '</span>' +
-    '<span class="qmeta">Sudah masuk pukul ' + jam(x.enteredAt) + ' · tipe ' + esc(x.tipe) + '</span></div>' +
+    '<div class="qmain"><span class="plat' + (kedip ? ' plat-kedip' : '') + '">' + esc(x.plat) + '</span>' +
+    '<span class="qmeta">' + (kedip
+      ? 'DIPANGGIL MASUK pukul ' + jam(x.enteredAt) + ' · tipe ' + esc(x.tipe) + ' — beri tahu supir (tombol WA di bagian atas halaman)'
+      : 'Sudah masuk pukul ' + jam(x.enteredAt) + ' · tipe ' + esc(x.tipe)) + '</span></div>' +
     '<div class="qaksi">' + chipTipe(x.tipe) + (ulang
       ? '<span class="chip chip-ok">' + icon('check') + ' Sudah daftar ulang</span>'
       : '<button class="btn btn-primary btn-sm" data-daftar-ulang="' + x.id + '"' + (store.config.daftarOpen ? '' : ' disabled') + '>DAFTAR</button>') +
     '</div></div>';
+}
+
+/* ---------- Notifikasi MASUK: bar berkedip + tombol WA ----------
+   Muncul di halaman ekspedisi PEMILIK unit begitu The Uni Venus menekan MASUK.
+   Klik WA membuka WhatsApp dengan pesan siap kirim (tinggal pilih grup ekspedisi).
+   Tandaan "sudah diberi tahu" disimpan di Firestore, jadi kedipan berhenti di
+   SEMUA perangkat sekaligus.                                               */
+function pesanWA(n){
+  return 'NOTIFIKASI ANTRIAN DO — THE UNI VENUS\n\n' +
+    'Unit *' + n.plat + '* (' + n.tipe + ' · ' + n.ekspedisi + ')\n' +
+    'DIPANGGIL MASUK pukul ' + jam(n.at) + ' WIB.\n\n' +
+    'Mohon supir segera melanjutkan ke gate DO The Uni Venus. Terima kasih.';
+}
+function barisNotif(n){
+  return '<div class="notif-bar">' +
+    '<span class="notif-ic">' + icon('bell') + '</span>' +
+    '<div class="notif-main"><span class="plat plat-kedip">' + esc(n.plat) + '</span>' +
+    '<span class="qmeta">DIPANGGIL MASUK pukul ' + jam(n.at) + ' · ' + esc(n.tipe) + ' — beri tahu supir lewat grup WA ekspedisi Anda.</span></div>' +
+    '<div class="qaksi">' +
+    '<button class="btn btn-primary btn-sm" data-wa="' + n.id + '">WA — Beri Tahu Supir</button>' +
+    '<button class="btn btn-ghost btn-sm" data-ack="' + n.id + '">Sudah diberi tahu</button>' +
+    '</div></div>';
+}
+async function tandaiSudah(id){
+  try{ await Backend.tandaiNotif(id, EKSPEDISI); }
+  catch(err){ toast(pesanGagal(err), 'err'); }
+}
+function pasangNotifHandlers(root){
+  root.querySelectorAll('[data-wa]').forEach(btn => btn.addEventListener('click', () => {
+    const n = store.notif.find(v => v.id === btn.dataset.wa);
+    if(!n) return;
+    try{ window.open('https://wa.me/?text=' + encodeURIComponent(pesanWA(n)), '_blank', 'noopener'); }catch(e){}
+    tandaiSudah(n.id);
+  }));
+  root.querySelectorAll('[data-ack]').forEach(btn => btn.addEventListener('click', () => tandaiSudah(btn.dataset.ack)));
 }
 
 function renderSemua(){
@@ -941,10 +1034,20 @@ function renderSemua(){
     });
     document.getElementById('cntSudahMasuk').textContent = ms.length + ' unit';
   }
+  /* Notifikasi MASUK hari ini yang belum ditandai — bar berkedip di atas halaman,
+     hilang setelah tombol WA / "Sudah diberi tahu" ditekan (atau keesokan hari). */
+  const nmEl = document.getElementById('notifMasuk');
+  if(nmEl){
+    const aktif = store.notif.filter(n => !n.ack && n.ekspedisi === EKSPEDISI && kunciHari(n.at) === today);
+    nmEl.hidden = !aktif.length;
+    nmEl.innerHTML = aktif.map(barisNotif).join('');
+    pasangNotifHandlers(nmEl);
+  }
 }
 
 Backend.watch('config', renderConfig);
 Backend.watch('antrian', renderSemua);
+Backend.watch('notif', renderSemua);
 pasangJam('jamLive');
 const _tglEl = document.getElementById('tglLive');
 if(_tglEl) _tglEl.textContent = tglPanjang(new Date());
