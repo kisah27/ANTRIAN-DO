@@ -759,6 +759,90 @@ const Backend = (() => {
     return true;
   }
 
+  /* EDIT unit (halaman ekspedisi pemilik): perbaiki plat dan/atau tipe unit
+     yang MASIH menunggu. Bila tipe berubah, unit mendapat nomor urut baru dari
+     counter tipe tujuan. Hanya field plat/tipe/noUrut yang tersentuh.        */
+  async function editUnit(id, patch, oleh){
+    if(mode === 'demo'){
+      const it = store.antrian.find(x => x.id === id);
+      if(!it) throw new Error('Unit tidak ditemukan.');
+      if(it.status !== 'menunggu') throw new Error('Unit yang sudah masuk/dibatalkan tidak bisa diedit.');
+      if(patch.tipe && patch.tipe !== it.tipe){
+        store.seq[patch.tipe] = (store.seq[patch.tipe] || 0) + 1;
+        it.noUrut = store.seq[patch.tipe];
+        it.tipe = patch.tipe;
+      }
+      if(patch.plat && patch.plat !== it.plat) it.plat = patch.plat;
+      emit('antrian');
+      tambahLog('EDIT', it.plat + ' (' + it.tipe + ' · ' + it.ekspedisi + ')', oleh || '-');
+      return it.noUrut;
+    }
+    const { doc, getDoc, updateDoc, runTransaction } = fs;
+    const ref = doc(db, 'antrian', id);
+    const snap = await getDoc(ref);
+    if(!snap.exists()) throw new Error('Unit tidak ditemukan.');
+    const old = snap.data();
+    if(old.status !== 'menunggu') throw new Error('Unit yang sudah masuk/dibatalkan tidak bisa diedit.');
+    let noUrut = Number(old.noUrut) || 1;
+    const naikTipe = !!(patch.tipe && patch.tipe !== old.tipe);
+    if(naikTipe){
+      await runTransaction(db, async tx => {
+        const cRef = doc(db, 'config', cntNama(patch.tipe));
+        const c = await tx.get(cRef);
+        noUrut = ((c.exists() && Number(c.data().nilai)) || 0) + 1;
+        tx.set(cRef, { nilai: noUrut });
+      });
+    }
+    const upd = {};
+    if(patch.plat && patch.plat !== old.plat) upd.plat = patch.plat;
+    if(naikTipe){ upd.tipe = patch.tipe; upd.noUrut = noUrut; }
+    if(!Object.keys(upd).length) return noUrut;
+    await updateDoc(ref, upd);
+    tambahLog('EDIT', (upd.plat || old.plat) + (naikTipe ? ' → tipe ' + patch.tipe + ' (No. ' + noUrut + ')' : ' (' + old.tipe + ' · ' + (old.ekspedisi || '') + ')'), oleh || '-');
+    return noUrut;
+  }
+
+  /* HAPUS unit (halaman ekspedisi pemilik): permanen, hanya untuk unit yang
+     MASIH menunggu. Berbeda dengan Batalkan milik Admin yang menyimpan jejak. */
+  async function hapusUnit(id, oleh){
+    if(mode === 'demo'){
+      const it = store.antrian.find(x => x.id === id);
+      if(!it) throw new Error('Unit tidak ditemukan.');
+      if(it.status !== 'menunggu') throw new Error('Hanya unit yang masih menunggu yang bisa dihapus.');
+      store.antrian = store.antrian.filter(x => x.id !== id);
+      emit('antrian');
+      tambahLog('HAPUS', it.plat + ' (' + it.tipe + ' · ' + it.ekspedisi + ')', oleh || '-');
+      return true;
+    }
+    const { doc, getDoc, deleteDoc } = fs;
+    const ref = doc(db, 'antrian', id);
+    const snap = await getDoc(ref);
+    const d = snap.exists() ? snap.data() : null;
+    if(d && d.status !== 'menunggu') throw new Error('Hanya unit yang masih menunggu yang bisa dihapus.');
+    await deleteDoc(ref);
+    tambahLog('HAPUS', d ? (d.plat + ' (' + d.tipe + ' · ' + d.ekspedisi + ')') : id, oleh || '-');
+    return true;
+  }
+
+  /* RESET LOG (tombol di aplikasi Admin): hapus seluruh isi Log Sistem.
+     Setelah reset, aksi ini tercatat sebagai satu catatan baru.              */
+  async function resetLog(oleh){
+    if(mode === 'demo'){
+      store.log = [];
+      emit('log');
+      tambahLog('RESET', 'Log Sistem direset', oleh || 'ADMIN');
+      return true;
+    }
+    const { collection, getDocs, writeBatch } = fs;
+    const snap = await getDocs(collection(db, 'log'));
+    const batch = writeBatch(db);
+    let n = 0;
+    snap.forEach(d => { batch.delete(d.ref); n++; });
+    if(n) await batch.commit();
+    tambahLog('RESET', 'Log Sistem direset (' + n + ' catatan dihapus)', oleh || 'ADMIN');
+    return true;
+  }
+
   async function batalkan(id, alasan, oleh){
     if(mode === 'demo'){
       const it = store.antrian.find(x => x.id === id);
@@ -799,7 +883,7 @@ const Backend = (() => {
     get mode(){ return mode; },
     get lastErr(){ return lastErr; },
     get demo(){ return DEMO; },
-    data, watch, daftar, masuk, batalkan, aturAkses, tambahLog, kirimNotif, tandaiNotif
+    data, watch, daftar, masuk, batalkan, aturAkses, tambahLog, kirimNotif, tandaiNotif, editUnit, hapusUnit, resetLog
   };
 })();
 /* akses konvenien dari konsol / pengujian */
@@ -837,12 +921,12 @@ const IKON = {
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
 };
 const LINKS = [
-  { href:'admin.html', nama:'Admin', desc:'Pemantauan sistem, kontrol akses DAFTAR & MASUK, pembatalan entri salah, rekap per ekspedisi & tipe, riwayat, dan log sistem.', ikon:'shield' },
-  { href:'smj.html', nama:'Ekspedisi SMJ', desc:'Daftarkan unit ke antrian DO, pantau posisi unit Anda per tipe (CDE / CDD / CDD LONG). Notifikasi MASUK berkedip + tombol WA untuk memberi tahu supir.', ikon:'truck' },
-  { href:'mitra.html', nama:'Ekspedisi MITRA', desc:'Daftarkan unit ke antrian DO, pantau posisi unit Anda per tipe (CDE / CDD / CDD LONG). Notifikasi MASUK berkedip + tombol WA untuk memberi tahu supir.', ikon:'truck' },
-  { href:'psu.html', nama:'Ekspedisi PSU', desc:'Daftarkan unit ke antrian DO, pantau posisi unit Anda per tipe (CDE / CDD / CDD LONG). Notifikasi MASUK berkedip + tombol WA untuk memberi tahu supir.', ikon:'truck' },
-  { href:'santika.html', nama:'Ekspedisi Santika', desc:'Daftarkan unit ke antrian DO, pantau posisi unit Anda per tipe (CDE / CDD / CDD LONG). Notifikasi MASUK berkedip + tombol WA untuk memberi tahu supir.', ikon:'truck' },
-  { href:'uni-venus.html', nama:'The Uni Venus', desc:'Pemberi DO. Satu-satunya pihak yang dapat memberi perintah MASUK — unit hilang dari antrian dan nomor di bawahnya naik otomatis.', ikon:'stamp' }
+  { href:'admin.html', nama:'Admin', desc:'Pemantauan sistem, kontrol akses DAFTAR & MASUK, pembatalan entri salah, rekap per ekspedisi & tipe, riwayat, dan Log Sistem dengan tombol Reset.', ikon:'shield' },
+  { href:'smj.html', nama:'Ekspedisi SMJ', desc:'Daftarkan unit ke antrian DO, kelola di DAFTAR UNIT (Edit / Hapus), pantau posisi per tipe (CDE / CDD / CDD LONG). Notifikasi MASUK berkedip + alarm + tombol WA.', ikon:'truck' },
+  { href:'mitra.html', nama:'Ekspedisi MITRA', desc:'Daftarkan unit ke antrian DO, kelola di DAFTAR UNIT (Edit / Hapus), pantau posisi per tipe (CDE / CDD / CDD LONG). Notifikasi MASUK berkedip + alarm + tombol WA.', ikon:'truck' },
+  { href:'psu.html', nama:'Ekspedisi PSU', desc:'Daftarkan unit ke antrian DO, kelola di DAFTAR UNIT (Edit / Hapus), pantau posisi per tipe (CDE / CDD / CDD LONG). Notifikasi MASUK berkedip + alarm + tombol WA.', ikon:'truck' },
+  { href:'santika.html', nama:'Ekspedisi Santika', desc:'Daftarkan unit ke antrian DO, kelola di DAFTAR UNIT (Edit / Hapus), pantau posisi per tipe (CDE / CDD / CDD LONG). Notifikasi MASUK berkedip + alarm + tombol WA.', ikon:'truck' },
+  { href:'uni-venus.html', nama:'The Uni Venus', desc:'Pemberi DO. Satu-satunya pihak yang dapat memberi perintah MASUK — unit hilang dari antrian dan nomor di bawahnya naik otomatis. Daftar Unit Semua Ekspedisi menampilkan unit yang sedang terdaftar.', ikon:'stamp' }
 ];
 document.getElementById('appGrid').innerHTML = LINKS.map(k =>
   '<a class="app-card" href="' + k.href + '">' +
