@@ -383,7 +383,7 @@ details.eksp .dalam{padding:4px 16px 14px}
     <div>
       <p class="kicker">Pusat Pemantauan &amp; Kendali</p>
       <h1>Admin &mdash; Monitoring &amp; Kontrol Akses</h1>
-      <p class="lede">Pantau seluruh antrian DO &mdash; terpisah per tipe (CDE / CDD / CDD LONG) &mdash; dari semua ekspedisi, buka/tutup akses pendaftaran dan perintah MASUK, batalkan entri yang salah, serta lihat rekap, riwayat, dan log sistem.</p>
+      <p class="lede">Pantau seluruh antrian DO &mdash; terpisah per tipe (CDE / CDD / CDD LONG) &mdash; dari semua ekspedisi, buka/tutup akses pendaftaran dan perintah MASUK, batalkan entri yang salah, serta lihat rekap, riwayat, dan Log Sistem dengan tombol <strong>Reset</strong>.</p>
     </div>
     <div class="jam-kotak"><span class="jam" id="jamLive">--:--:--</span><span class="jam-tgl" id="tglLive">&mdash;</span></div>
   </section>
@@ -449,9 +449,9 @@ details.eksp .dalam{padding:4px 16px 14px}
     <div id="riwayatList"></div>
   </section>
   <section class="card">
-    <div class="card-head"><div><p class="kicker">Audit</p><h2>Log Sistem</h2></div><span class="chip" id="cntLog">0 catatan</span></div>
+    <div class="card-head"><div><p class="kicker">Audit</p><h2>Log Sistem</h2></div><span class="chip" id="cntLog">0 catatan</span><button class="btn btn-danger btn-sm" id="btnResetLog">Reset</button></div>
     <div id="logList"></div>
-    <p class="hint hint-foot">Mencatat perubahan Kontrol Akses, perintah MASUK The Uni Venus, dan pembatalan entri oleh Admin.</p>
+    <p class="hint hint-foot">Mencatat perubahan Kontrol Akses, perintah MASUK, pembatalan, edit &amp; hapus unit ekspedisi. Tombol <strong>Reset</strong> menghapus <strong>seluruh isi log secara permanen</strong> (muncul konfirmasi dulu) dan aksinya tercatat sebagai satu catatan baru.</p>
   </section>
 </main>
 <footer class="foot">ANTRIAN DO &mdash; THE UNI VENUS &middot; Data tampil real-time via Firebase &middot; Waktu WIB (Asia/Jakarta)</footer>
@@ -813,6 +813,90 @@ const Backend = (() => {
     return true;
   }
 
+  /* EDIT unit (halaman ekspedisi pemilik): perbaiki plat dan/atau tipe unit
+     yang MASIH menunggu. Bila tipe berubah, unit mendapat nomor urut baru dari
+     counter tipe tujuan. Hanya field plat/tipe/noUrut yang tersentuh.        */
+  async function editUnit(id, patch, oleh){
+    if(mode === 'demo'){
+      const it = store.antrian.find(x => x.id === id);
+      if(!it) throw new Error('Unit tidak ditemukan.');
+      if(it.status !== 'menunggu') throw new Error('Unit yang sudah masuk/dibatalkan tidak bisa diedit.');
+      if(patch.tipe && patch.tipe !== it.tipe){
+        store.seq[patch.tipe] = (store.seq[patch.tipe] || 0) + 1;
+        it.noUrut = store.seq[patch.tipe];
+        it.tipe = patch.tipe;
+      }
+      if(patch.plat && patch.plat !== it.plat) it.plat = patch.plat;
+      emit('antrian');
+      tambahLog('EDIT', it.plat + ' (' + it.tipe + ' · ' + it.ekspedisi + ')', oleh || '-');
+      return it.noUrut;
+    }
+    const { doc, getDoc, updateDoc, runTransaction } = fs;
+    const ref = doc(db, 'antrian', id);
+    const snap = await getDoc(ref);
+    if(!snap.exists()) throw new Error('Unit tidak ditemukan.');
+    const old = snap.data();
+    if(old.status !== 'menunggu') throw new Error('Unit yang sudah masuk/dibatalkan tidak bisa diedit.');
+    let noUrut = Number(old.noUrut) || 1;
+    const naikTipe = !!(patch.tipe && patch.tipe !== old.tipe);
+    if(naikTipe){
+      await runTransaction(db, async tx => {
+        const cRef = doc(db, 'config', cntNama(patch.tipe));
+        const c = await tx.get(cRef);
+        noUrut = ((c.exists() && Number(c.data().nilai)) || 0) + 1;
+        tx.set(cRef, { nilai: noUrut });
+      });
+    }
+    const upd = {};
+    if(patch.plat && patch.plat !== old.plat) upd.plat = patch.plat;
+    if(naikTipe){ upd.tipe = patch.tipe; upd.noUrut = noUrut; }
+    if(!Object.keys(upd).length) return noUrut;
+    await updateDoc(ref, upd);
+    tambahLog('EDIT', (upd.plat || old.plat) + (naikTipe ? ' → tipe ' + patch.tipe + ' (No. ' + noUrut + ')' : ' (' + old.tipe + ' · ' + (old.ekspedisi || '') + ')'), oleh || '-');
+    return noUrut;
+  }
+
+  /* HAPUS unit (halaman ekspedisi pemilik): permanen, hanya untuk unit yang
+     MASIH menunggu. Berbeda dengan Batalkan milik Admin yang menyimpan jejak. */
+  async function hapusUnit(id, oleh){
+    if(mode === 'demo'){
+      const it = store.antrian.find(x => x.id === id);
+      if(!it) throw new Error('Unit tidak ditemukan.');
+      if(it.status !== 'menunggu') throw new Error('Hanya unit yang masih menunggu yang bisa dihapus.');
+      store.antrian = store.antrian.filter(x => x.id !== id);
+      emit('antrian');
+      tambahLog('HAPUS', it.plat + ' (' + it.tipe + ' · ' + it.ekspedisi + ')', oleh || '-');
+      return true;
+    }
+    const { doc, getDoc, deleteDoc } = fs;
+    const ref = doc(db, 'antrian', id);
+    const snap = await getDoc(ref);
+    const d = snap.exists() ? snap.data() : null;
+    if(d && d.status !== 'menunggu') throw new Error('Hanya unit yang masih menunggu yang bisa dihapus.');
+    await deleteDoc(ref);
+    tambahLog('HAPUS', d ? (d.plat + ' (' + d.tipe + ' · ' + d.ekspedisi + ')') : id, oleh || '-');
+    return true;
+  }
+
+  /* RESET LOG (tombol di aplikasi Admin): hapus seluruh isi Log Sistem.
+     Setelah reset, aksi ini tercatat sebagai satu catatan baru.              */
+  async function resetLog(oleh){
+    if(mode === 'demo'){
+      store.log = [];
+      emit('log');
+      tambahLog('RESET', 'Log Sistem direset', oleh || 'ADMIN');
+      return true;
+    }
+    const { collection, getDocs, writeBatch } = fs;
+    const snap = await getDocs(collection(db, 'log'));
+    const batch = writeBatch(db);
+    let n = 0;
+    snap.forEach(d => { batch.delete(d.ref); n++; });
+    if(n) await batch.commit();
+    tambahLog('RESET', 'Log Sistem direset (' + n + ' catatan dihapus)', oleh || 'ADMIN');
+    return true;
+  }
+
   async function batalkan(id, alasan, oleh){
     if(mode === 'demo'){
       const it = store.antrian.find(x => x.id === id);
@@ -853,7 +937,7 @@ const Backend = (() => {
     get mode(){ return mode; },
     get lastErr(){ return lastErr; },
     get demo(){ return DEMO; },
-    data, watch, daftar, masuk, batalkan, aturAkses, tambahLog, kirimNotif, tandaiNotif
+    data, watch, daftar, masuk, batalkan, aturAkses, tambahLog, kirimNotif, tandaiNotif, editUnit, hapusUnit, resetLog
   };
 })();
 /* akses konvenien dari konsol / pengujian */
@@ -894,6 +978,21 @@ async function toggleAkses(kunci, checked, nama){
 }
 document.getElementById('swDaftar').addEventListener('change', e => toggleAkses('daftarOpen', e.target.checked, 'Pendaftaran (DAFTAR)'));
 document.getElementById('swMasuk').addEventListener('change', e => toggleAkses('masukOpen', e.target.checked, 'Perintah MASUK'));
+
+/* RESET LOG: hapus seluruh isi Log Sistem (permanen) — aksi ini sendiri
+   tercatat sebagai satu catatan baru setelah reset.                        */
+document.getElementById('btnResetLog').addEventListener('click', async () => {
+  const ok = await konfirmasi({
+    judul: 'Reset Log Sistem',
+    pesan: 'Hapus <strong>seluruh isi Log Sistem</strong> (' + store.log.length + ' catatan)? Riwayat yang dihapus <strong>tidak dapat dikembalikan</strong>. Setelah reset, aksi ini tercatat sebagai satu catatan baru.',
+    teksOk: 'YA — RESET LOG', bahaya: true
+  });
+  if(!ok) return;
+  try{
+    await Backend.resetLog('ADMIN');
+    toast('Log Sistem direset. Aksi reset tercatat sebagai catatan baru.', 'ok');
+  }catch(err){ toast(pesanGagal(err), 'err'); }
+});
 
 document.getElementById('fCari').addEventListener('input', e => { fCari = e.target.value.trim().toUpperCase(); renderSemua(); });
 document.getElementById('fEksp').addEventListener('change', e => { fEksp = e.target.value; renderSemua(); });
