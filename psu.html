@@ -383,7 +383,7 @@ details.eksp .dalam{padding:4px 16px 14px}
     <div>
       <p class="kicker">Pendaftaran Antrian Delivery Order</p>
       <h1>Ekspedisi PSU</h1>
-      <p class="lede">Daftarkan unit ke antrian DO &mdash; CDE, CDD, dan CDD LONG memiliki <strong>antrian dan nomor urut terpisah</strong> &mdash; pantau posisi unit Anda, dan lihat antrian semua ekspedisi secara langsung. Unit yang dipanggil <strong>MASUK</strong> turun ke bagian paling bawah halaman tanpa nomor antrian, dan tinggal diklik tombol <strong>DAFTAR</strong> untuk mengantre lagi. Saat unit Anda dipanggil masuk, <strong>bar notifikasi berkedip + tombol WA</strong> muncul di bagian atas halaman untuk segera memberi tahu supir lewat grup WhatsApp.</p>
+      <p class="lede">Daftarkan unit ke antrian DO &mdash; CDE, CDD, dan CDD LONG memiliki <strong>antrian dan nomor urut terpisah</strong> &mdash; pantau posisi unit Anda, dan lihat antrian semua ekspedisi secara langsung. Semua unit terdaftar tersimpan otomatis di <strong>DAFTAR UNIT</strong> di bawah, lengkap dengan tombol <strong>Edit</strong> dan <strong>Hapus</strong>. Saat unit Anda dipanggil <strong>MASUK</strong>, platnya <strong>berkedip + alarm berbunyi</strong> dan tombol <strong>WA</strong> muncul untuk memberi tahu supir lewat grup WhatsApp (pesan &quot;Masuk segera &lt;plat&gt;&quot;) &mdash; kedipan dan alarm berhenti begitu tombol WA / Sudah diberi tahu ditekan.</p>
     </div>
     <div class="jam-kotak"><span class="jam" id="jamLive">--:--:--</span><span class="jam-tgl" id="tglLive">&mdash;</span></div>
   </section>
@@ -405,7 +405,7 @@ details.eksp .dalam{padding:4px 16px 14px}
           <button type="button" class="seg-btn" data-tipe="CDD LONG">CDD LONG</button>
         </div>
         <button class="btn btn-primary btn-besar" id="btnDaftar" type="submit">DAFTAR &mdash; Masukkan ke Antrian</button>
-        <p class="hint">Nomor urut diberikan otomatis <strong>per tipe unit</strong> &mdash; setiap tipe punya antrian sendiri. Setelah terdaftar, unit masuk ke Daftar Unit Saya dan rekap antrian bersama.</p>
+        <p class="hint">Nomor urut diberikan otomatis <strong>per tipe unit</strong> &mdash; setiap tipe punya antrian sendiri. Setelah terdaftar, unit otomatis tersimpan di <strong>DAFTAR UNIT</strong> dan rekap antrian bersama.</p>
       </form>
     </div>
     <div class="card">
@@ -421,18 +421,14 @@ details.eksp .dalam{padding:4px 16px 14px}
     </div>
   </section>
   <section class="card">
-    <div class="card-head"><div><p class="kicker">Milik Ekspedisi PSU</p><h2>Daftar Unit Saya</h2></div><span class="chip" id="cntSaya">0 unit</span></div>
+    <div class="card-head"><div><p class="kicker">Milik Ekspedisi PSU &mdash; tersimpan otomatis saat mendaftar</p><h2>DAFTAR UNIT</h2></div><span class="chip" id="cntSaya">0 unit</span></div>
     <div id="unitSaya"></div>
+    <p class="hint hint-foot">Setiap unit yang menunggu punya tombol <strong>Edit</strong> (perbaiki plat / tipe &mdash; bila tipe berubah, unit mendapat nomor urut baru di antrian tipenya) dan <strong>Hapus</strong> (permanen, hanya untuk unit yang masih menunggu). Unit yang dipanggil <strong>MASUK</strong> hari ini ada di grup bawah: plat <strong>berkedip + alarm</strong>, tombol <strong>WA &mdash; Beri Tahu Supir</strong> untuk memberhentikannya, dan tombol <strong>DAFTAR</strong> untuk daftar ulang.</p>
   </section>
   <section class="card">
     <div class="card-head"><div><p class="kicker">Rekap langsung</p><h2>Antrian DO per Tipe &mdash; Semua Ekspedisi</h2></div><span class="chip" id="cntAntrian">0 unit menunggu</span></div>
     <div id="antrianGlobal"></div>
     <p class="hint hint-foot">Daftar ini untuk dipantau bersama &mdash; tanpa tombol perintah. Perintah <strong>MASUK</strong> hanya di halaman The Uni Venus.</p>
-  </section>
-  <section class="card">
-    <div class="card-head"><div><p class="kicker">Sudah dipanggil masuk hari ini &mdash; tanpa nomor antrian</p><h2>Unit Masuk &mdash; Daftar Ulang</h2></div><span class="chip" id="cntSudahMasuk">0 unit</span></div>
-    <div id="sudahMasuk"></div>
-    <p class="hint hint-foot">Unit yang sudah <strong>MASUK</strong> turun ke sini <strong>tanpa nomor antrian</strong>. Saat unit perlu mengantre lagi, cukup klik tombol <strong>DAFTAR</strong> pada barisnya &mdash; otomatis terdaftar kembali dengan nomor baru di posisi paling bawah antrian tipenya.</p>
   </section>
 </main>
 <footer class="foot">ANTRIAN DO &mdash; THE UNI VENUS &middot; Data tampil real-time via Firebase &middot; Waktu WIB (Asia/Jakarta)</footer>
@@ -794,6 +790,90 @@ const Backend = (() => {
     return true;
   }
 
+  /* EDIT unit (halaman ekspedisi pemilik): perbaiki plat dan/atau tipe unit
+     yang MASIH menunggu. Bila tipe berubah, unit mendapat nomor urut baru dari
+     counter tipe tujuan. Hanya field plat/tipe/noUrut yang tersentuh.        */
+  async function editUnit(id, patch, oleh){
+    if(mode === 'demo'){
+      const it = store.antrian.find(x => x.id === id);
+      if(!it) throw new Error('Unit tidak ditemukan.');
+      if(it.status !== 'menunggu') throw new Error('Unit yang sudah masuk/dibatalkan tidak bisa diedit.');
+      if(patch.tipe && patch.tipe !== it.tipe){
+        store.seq[patch.tipe] = (store.seq[patch.tipe] || 0) + 1;
+        it.noUrut = store.seq[patch.tipe];
+        it.tipe = patch.tipe;
+      }
+      if(patch.plat && patch.plat !== it.plat) it.plat = patch.plat;
+      emit('antrian');
+      tambahLog('EDIT', it.plat + ' (' + it.tipe + ' · ' + it.ekspedisi + ')', oleh || '-');
+      return it.noUrut;
+    }
+    const { doc, getDoc, updateDoc, runTransaction } = fs;
+    const ref = doc(db, 'antrian', id);
+    const snap = await getDoc(ref);
+    if(!snap.exists()) throw new Error('Unit tidak ditemukan.');
+    const old = snap.data();
+    if(old.status !== 'menunggu') throw new Error('Unit yang sudah masuk/dibatalkan tidak bisa diedit.');
+    let noUrut = Number(old.noUrut) || 1;
+    const naikTipe = !!(patch.tipe && patch.tipe !== old.tipe);
+    if(naikTipe){
+      await runTransaction(db, async tx => {
+        const cRef = doc(db, 'config', cntNama(patch.tipe));
+        const c = await tx.get(cRef);
+        noUrut = ((c.exists() && Number(c.data().nilai)) || 0) + 1;
+        tx.set(cRef, { nilai: noUrut });
+      });
+    }
+    const upd = {};
+    if(patch.plat && patch.plat !== old.plat) upd.plat = patch.plat;
+    if(naikTipe){ upd.tipe = patch.tipe; upd.noUrut = noUrut; }
+    if(!Object.keys(upd).length) return noUrut;
+    await updateDoc(ref, upd);
+    tambahLog('EDIT', (upd.plat || old.plat) + (naikTipe ? ' → tipe ' + patch.tipe + ' (No. ' + noUrut + ')' : ' (' + old.tipe + ' · ' + (old.ekspedisi || '') + ')'), oleh || '-');
+    return noUrut;
+  }
+
+  /* HAPUS unit (halaman ekspedisi pemilik): permanen, hanya untuk unit yang
+     MASIH menunggu. Berbeda dengan Batalkan milik Admin yang menyimpan jejak. */
+  async function hapusUnit(id, oleh){
+    if(mode === 'demo'){
+      const it = store.antrian.find(x => x.id === id);
+      if(!it) throw new Error('Unit tidak ditemukan.');
+      if(it.status !== 'menunggu') throw new Error('Hanya unit yang masih menunggu yang bisa dihapus.');
+      store.antrian = store.antrian.filter(x => x.id !== id);
+      emit('antrian');
+      tambahLog('HAPUS', it.plat + ' (' + it.tipe + ' · ' + it.ekspedisi + ')', oleh || '-');
+      return true;
+    }
+    const { doc, getDoc, deleteDoc } = fs;
+    const ref = doc(db, 'antrian', id);
+    const snap = await getDoc(ref);
+    const d = snap.exists() ? snap.data() : null;
+    if(d && d.status !== 'menunggu') throw new Error('Hanya unit yang masih menunggu yang bisa dihapus.');
+    await deleteDoc(ref);
+    tambahLog('HAPUS', d ? (d.plat + ' (' + d.tipe + ' · ' + d.ekspedisi + ')') : id, oleh || '-');
+    return true;
+  }
+
+  /* RESET LOG (tombol di aplikasi Admin): hapus seluruh isi Log Sistem.
+     Setelah reset, aksi ini tercatat sebagai satu catatan baru.              */
+  async function resetLog(oleh){
+    if(mode === 'demo'){
+      store.log = [];
+      emit('log');
+      tambahLog('RESET', 'Log Sistem direset', oleh || 'ADMIN');
+      return true;
+    }
+    const { collection, getDocs, writeBatch } = fs;
+    const snap = await getDocs(collection(db, 'log'));
+    const batch = writeBatch(db);
+    let n = 0;
+    snap.forEach(d => { batch.delete(d.ref); n++; });
+    if(n) await batch.commit();
+    tambahLog('RESET', 'Log Sistem direset (' + n + ' catatan dihapus)', oleh || 'ADMIN');
+    return true;
+  }
+
   async function batalkan(id, alasan, oleh){
     if(mode === 'demo'){
       const it = store.antrian.find(x => x.id === id);
@@ -834,7 +914,7 @@ const Backend = (() => {
     get mode(){ return mode; },
     get lastErr(){ return lastErr; },
     get demo(){ return DEMO; },
-    data, watch, daftar, masuk, batalkan, aturAkses, tambahLog, kirimNotif, tandaiNotif
+    data, watch, daftar, masuk, batalkan, aturAkses, tambahLog, kirimNotif, tandaiNotif, editUnit, hapusUnit, resetLog
   };
 })();
 /* akses konvenien dari konsol / pengujian */
@@ -925,33 +1005,42 @@ function barisGlobal(x, pos){
   '</div>';
 }
 
-/* Baris unit yang sudah masuk (bagian paling bawah): tanpa nomor antrian,
-   tombol DAFTAR untuk mendaftarkan ulang — sekali klik langsung ke antrian. */
-function barisSudahMasuk(x){
-  const ulang = sedangAntre(store.antrian, x.plat);
-  const kedip = store.notif.some(n => !n.ack && n.antrianId === x.id);
-  return '<div class="qrow">' +
-    '<span class="pos kosong-pos">' + icon('check') + '</span>' +
-    '<div class="qmain"><span class="plat' + (kedip ? ' plat-kedip' : '') + '">' + esc(x.plat) + '</span>' +
-    '<span class="qmeta">' + (kedip
-      ? 'DIPANGGIL MASUK pukul ' + jam(x.enteredAt) + ' · tipe ' + esc(x.tipe) + ' — beri tahu supir (tombol WA di bagian atas halaman)'
-      : 'Sudah masuk pukul ' + jam(x.enteredAt) + ' · tipe ' + esc(x.tipe)) + '</span></div>' +
-    '<div class="qaksi">' + chipTipe(x.tipe) + (ulang
-      ? '<span class="chip chip-ok">' + icon('check') + ' Sudah daftar ulang</span>'
-      : '<button class="btn btn-primary btn-sm" data-daftar-ulang="' + x.id + '"' + (store.config.daftarOpen ? '' : ' disabled') + '>DAFTAR</button>') +
-    '</div></div>';
+/* ---------- Alarm MASUK (bunyi dua nada bergantian) ----------
+   Berbunyi selama ada unit yang dipanggil MASUK dan belum ditandai di halaman
+   ekspedisi. Berhenti bersama kedipan setelah tombol WA / "Sudah diberi tahu"
+   ditekan. Browser hanya mengizinkan suara setelah ada sentuhan/klik — jika
+   halaman baru dibuka tanpa interaksi, suara menyala pada sentuhan pertama.  */
+let _alarmCtx = null, _alarmTimer = null, _alarmNada = 0;
+function alarmMulai(){
+  if(_alarmTimer) return;
+  try{ _alarmCtx = _alarmCtx || new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
+  const bunyi = () => {
+    if(!_alarmCtx || _alarmCtx.state !== 'running') return;
+    const o = _alarmCtx.createOscillator(), g = _alarmCtx.createGain();
+    o.type = 'square'; o.frequency.value = (_alarmNada++ % 2) ? 988 : 740;
+    g.gain.setValueAtTime(0.05, _alarmCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, _alarmCtx.currentTime + 0.32);
+    o.connect(g); g.connect(_alarmCtx.destination);
+    o.start(); o.stop(_alarmCtx.currentTime + 0.34);
+  };
+  bunyi();
+  _alarmTimer = setInterval(bunyi, 850);
+  if(_alarmCtx.state === 'suspended') _alarmCtx.resume().catch(() => {});
 }
+function alarmStop(){
+  if(_alarmTimer){ clearInterval(_alarmTimer); _alarmTimer = null; }
+}
+['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, () => {
+  if(_alarmCtx && _alarmCtx.state === 'suspended') _alarmCtx.resume().catch(() => {});
+}, { passive:true }));
 
-/* ---------- Notifikasi MASUK: bar berkedip + tombol WA ----------
+/* ---------- Notifikasi MASUK: bar berkedip + tombol WA + alarm ----------
    Muncul di halaman ekspedisi PEMILIK unit begitu The Uni Venus menekan MASUK.
-   Klik WA membuka WhatsApp dengan pesan siap kirim (tinggal pilih grup ekspedisi).
-   Tandaan "sudah diberi tahu" disimpan di Firestore, jadi kedipan berhenti di
-   SEMUA perangkat sekaligus.                                               */
+   Pesan WA singkat sesuai permintaan: "Masuk segera <plat>" — tinggal pilih
+   grup ekspedisi lalu kirim. Tandaan "sudah diberi tahu" disimpan di Firestore,
+   jadi kedipan + alarm berhenti di SEMUA perangkat sekaligus.               */
 function pesanWA(n){
-  return 'NOTIFIKASI ANTRIAN DO — THE UNI VENUS\n\n' +
-    'Unit *' + n.plat + '* (' + n.tipe + ' · ' + n.ekspedisi + ')\n' +
-    'DIPANGGIL MASUK pukul ' + jam(n.at) + ' WIB.\n\n' +
-    'Mohon supir segera melanjutkan ke gate DO The Uni Venus. Terima kasih.';
+  return 'Masuk segera ' + n.plat;
 }
 function barisNotif(n){
   return '<div class="notif-bar">' +
@@ -977,27 +1066,150 @@ function pasangNotifHandlers(root){
   root.querySelectorAll('[data-ack]').forEach(btn => btn.addEventListener('click', () => tandaiSudah(btn.dataset.ack)));
 }
 
+/* ---------- Edit unit (modal): ubah nomor polisi dan/atau tipe ----------
+   Bila tipe diubah, backend memberi nomor urut baru dari counter tipe tujuan. */
+function modalEdit(x){
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.className = 'modal-ov';
+    let tipePilih = x.tipe;
+    ov.innerHTML =
+      '<div class="modal" role="dialog" aria-modal="true">' +
+        '<h3>Edit Unit</h3>' +
+        '<div class="modal-body">Perbaiki nomor polisi atau tipe unit <strong class="mono">' + esc(x.plat) + '</strong>. Bila tipe diubah, unit mendapat nomor urut baru di antrian tipe itu.</div>' +
+        '<label class="modal-label">Nomor Polisi<input id="edPlat" class="field field-plat" maxlength="14" value="' + esc(x.plat) + '" spellcheck="false"></label>' +
+        '<span class="lbl" style="margin-top:14px">Tipe Unit</span>' +
+        '<div class="seg" id="edSeg">' + TIPE_UNIT.map(t => '<button type="button" class="seg-btn' + (t === x.tipe ? ' aktif' : '') + '" data-tipe="' + t + '">' + t + '</button>').join('') + '</div>' +
+        '<div class="modal-aksi"><button class="btn btn-ghost" id="edBatal">Batal</button><button class="btn btn-primary" id="edSimpan">Simpan Perubahan</button></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    ov.querySelectorAll('#edSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+      ov.querySelectorAll('#edSeg .seg-btn').forEach(y => y.classList.remove('aktif'));
+      b.classList.add('aktif');
+      tipePilih = b.dataset.tipe;
+    }));
+    const inp = ov.querySelector('#edPlat');
+    inp.addEventListener('input', () => {
+      const p = inp.selectionStart;
+      inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9 -]/g, '');
+      try{ inp.setSelectionRange(p, p); }catch(e){}
+    });
+    let selesai = false;
+    function done(v){
+      if(selesai) return;
+      selesai = true;
+      document.removeEventListener('keydown', onKey);
+      ov.remove();
+      resolve(v);
+    }
+    function onKey(e){ if(e.key === 'Escape') done(null); }
+    document.addEventListener('keydown', onKey);
+    ov.querySelector('#edBatal').addEventListener('click', () => done(null));
+    ov.addEventListener('click', e => { if(e.target === ov) done(null); });
+    ov.querySelector('#edSimpan').addEventListener('click', () => done({ plat: inp.value.trim().replace(/\s+/g, ' ').toUpperCase(), tipe: tipePilih }));
+    inp.focus(); inp.select();
+  });
+}
+async function editUnit(x){
+  const hasil = await modalEdit(x);
+  if(!hasil) return;
+  if(!/^[A-Z0-9][A-Z0-9 -]{1,12}[A-Z0-9]$/.test(hasil.plat)){
+    toast('Nomor polisi tidak valid. Contoh penulisan: B 9526 UPA', 'err');
+    return;
+  }
+  if(hasil.plat === x.plat && hasil.tipe === x.tipe) return;
+  try{
+    const n = await Backend.editUnit(x.id, hasil, EKSPEDISI);
+    toast(hasil.plat + ' diperbarui' + (hasil.tipe !== x.tipe ? ' — nomor urut baru di antrian ' + hasil.tipe + ': No. ' + n : '') + '.', 'ok');
+  }catch(err){ toast(pesanGagal(err), 'err'); }
+}
+async function hapusUnit(x){
+  const ok = await konfirmasi({
+    judul: 'Hapus Unit',
+    pesan: 'Hapus <strong class="mono">' + esc(x.plat) + '</strong> (' + esc(x.tipe) + ') dari antrian? Unit dihapus <strong>permanen</strong> — berbeda dengan <strong>Batalkan</strong> milik Admin yang menyimpan jejak riwayat.',
+    teksOk: 'YA — HAPUS', bahaya: true
+  });
+  if(!ok) return;
+  try{
+    await Backend.hapusUnit(x.id, EKSPEDISI);
+    toast(x.plat + ' dihapus dari antrian.', 'ok');
+  }catch(err){ toast(pesanGagal(err), 'err'); }
+}
+
+/* ---------- Baris DAFTAR UNIT ----------
+   Menunggu: posisi + tombol Edit & Hapus. Dipanggil MASUK hari ini: plat
+   berkedip + tombol WA (beri tahu supir) + tombol DAFTAR untuk daftar ulang. */
+function barisUnitMenunggu(x, pos){
+  return '<div class="qrow milik' + (pos === 1 ? ' depan' : '') + '">' +
+    '<span class="pos">' + pos + '</span>' +
+    '<div class="qmain"><span class="plat">' + esc(x.plat) + (pos === 1 ? '<span class="tag-berikutnya">Berikutnya</span>' : '') + '</span>' +
+    '<span class="qmeta">Didaftarkan ' + jam(x.createdAt) + ' · No. ' + x.noUrut + '</span></div>' +
+    '<div class="qaksi">' + chipTipe(x.tipe) + statusChip(x, pos) +
+    '<button class="btn btn-ghost btn-sm" data-edit="' + x.id + '">Edit</button>' +
+    '<button class="btn btn-danger btn-sm" data-hapus="' + x.id + '">Hapus</button></div></div>';
+}
+function barisUnitMasuk(x){
+  const nAktif = store.notif.find(n => !n.ack && kunciHari(n.at) === kunciHari(x.enteredAt || new Date()) && n.antrianId === x.id);
+  const kedip = !!nAktif;
+  const ulang = sedangAntre(store.antrian, x.plat);
+  return '<div class="qrow">' +
+    '<span class="pos kosong-pos">' + icon('check') + '</span>' +
+    '<div class="qmain"><span class="plat' + (kedip ? ' plat-kedip' : '') + '">' + esc(x.plat) + '</span>' +
+    '<span class="qmeta">' + (kedip
+      ? 'DIPANGGIL MASUK pukul ' + jam(x.enteredAt) + ' · ' + esc(x.tipe) + ' — beri tahu supir lewat tombol WA (alarm berbunyi sampai ditandai)'
+      : 'Sudah masuk pukul ' + jam(x.enteredAt) + ' · tipe ' + esc(x.tipe)) + '</span></div>' +
+    '<div class="qaksi">' + chipTipe(x.tipe) +
+    (kedip ? '<button class="btn btn-primary btn-sm" data-wa="' + nAktif.id + '">WA — Beri Tahu Supir</button>' : '') +
+    (ulang
+      ? '<span class="chip chip-ok">' + icon('check') + ' Sudah daftar ulang</span>'
+      : '<button class="btn btn-primary btn-sm" data-daftar-ulang="' + x.id + '"' + (store.config.daftarOpen ? '' : ' disabled') + '>DAFTAR</button>') +
+    '</div></div>';
+}
+
 function renderSemua(){
   const q = antrianAktif(store.antrian);
   const mine = store.antrian.filter(x => x.ekspedisi === EKSPEDISI);
+  const today = kunciHari(new Date());
+  /* DAFTAR UNIT: seluruh unit terdaftar — yang menunggu per tipe (urut FIFO,
+     lengkap tombol Edit & Hapus) + yang dipanggil MASUK hari ini (berkedip +
+     alarm + tombol WA & DAFTAR daftar ulang) di grup bawah.                  */
+  const ms = masukHariIni(store.antrian, EKSPEDISI);
   let totalSaya = 0, html = '';
   TIPE_UNIT.forEach(t => {
     const grp = mine.filter(x => x.tipe === t && x.status === 'menunggu').sort(urutFIFO);
     totalSaya += grp.length;
     html += '<div class="grup"><h3 class="grup-h">' + esc(t) + '<span class="cnt">' + grp.length + ' menunggu</span></h3>';
     if(!grp.length) html += '<div class="kosong">' + icon('inbox') + 'Belum ada unit tipe ' + esc(t) + ' yang menunggu.</div>';
-    grp.forEach(x => {
-      const pos = posisiDalam(store.antrian, x.id);
-      html += '<div class="qrow milik">' +
-        '<span class="pos">' + pos + '</span>' +
-        '<div class="qmain"><span class="plat">' + esc(x.plat) + '</span>' +
-        '<span class="qmeta">Didaftarkan ' + jam(x.createdAt) + '</span></div>' +
-        '<div class="qaksi">' + chipTipe(x.tipe) + statusChip(x, pos) + '</div></div>';
-    });
+    grp.forEach((x, i) => { html += barisUnitMenunggu(x, i + 1); });
     html += '</div>';
   });
-  document.getElementById('unitSaya').innerHTML = html;
-  document.getElementById('cntSaya').textContent = totalSaya + ' menunggu';
+  html += '<div class="grup"><h3 class="grup-h">Dipanggil MASUK hari ini<span class="cnt">' + ms.length + ' unit</span></h3>';
+  if(!ms.length) html += '<div class="kosong">' + icon('inbox') + 'Belum ada unit Anda yang dipanggil masuk hari ini.</div>';
+  ms.forEach(x => { html += barisUnitMasuk(x); });
+  html += '</div>';
+  const usEl = document.getElementById('unitSaya');
+  usEl.innerHTML = html;
+  document.getElementById('cntSaya').textContent = totalSaya + ' menunggu · ' + ms.length + ' masuk';
+  usEl.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => {
+    const x = store.antrian.find(v => v.id === btn.dataset.edit);
+    if(x && x.status === 'menunggu') editUnit(x);
+  }));
+  usEl.querySelectorAll('[data-hapus]').forEach(btn => btn.addEventListener('click', () => {
+    const x = store.antrian.find(v => v.id === btn.dataset.hapus);
+    if(x && x.status === 'menunggu') hapusUnit(x);
+  }));
+  usEl.querySelectorAll('[data-daftar-ulang]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const x = store.antrian.find(v => v.id === btn.dataset.daftarUlang);
+      if(!x) return;
+      btn.disabled = true;
+      try{
+        const n = await Backend.daftar(x.plat, x.tipe, EKSPEDISI);
+        toast(x.plat + ' terdaftar ulang ke antrian ' + x.tipe + ' — Nomor urut ' + n + ' (posisi paling bawah).', 'ok');
+      }catch(err){ toast(pesanGagal(err), 'err'); btn.disabled = false; }
+    });
+  });
+  pasangNotifHandlers(usEl);
   const g = document.getElementById('antrianGlobal');
   let gh = '';
   TIPE_UNIT.forEach(t => {
@@ -1009,39 +1221,21 @@ function renderSemua(){
   });
   g.innerHTML = gh;
   document.getElementById('cntAntrian').textContent = q.length + ' menunggu · 3 antrian terpisah';
-  const today = kunciHari(new Date());
   document.getElementById('stMenunggu').textContent = mine.filter(x => x.status === 'menunggu').length;
   const posisi = mine.map(x => posisiDalam(store.antrian, x.id)).filter(p => p !== null);
   document.getElementById('stPosisi').textContent = posisi.length ? '#' + Math.min.apply(null, posisi) : '—';
   document.getElementById('stMasuk').textContent = mine.filter(x => x.status === 'masuk' && kunciHari(x.enteredAt) === today).length;
   document.getElementById('stTotal').textContent = q.length;
-  /* Bagian paling bawah: unit saya yang sudah masuk hari ini — tanpa nomor, tombol DAFTAR untuk daftar ulang */
-  const ms = masukHariIni(store.antrian, EKSPEDISI);
-  const smEl = document.getElementById('sudahMasuk');
-  if(smEl){
-    smEl.innerHTML = ms.length ? ms.map(barisSudahMasuk).join('')
-      : '<div class="kosong">' + icon('inbox') + 'Belum ada unit Anda yang dipanggil masuk hari ini.</div>';
-    smEl.querySelectorAll('[data-daftar-ulang]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const x = store.antrian.find(v => v.id === btn.dataset.daftarUlang);
-        if(!x) return;
-        btn.disabled = true;
-        try{
-          const n = await Backend.daftar(x.plat, x.tipe, EKSPEDISI);
-          toast(x.plat + ' terdaftar ulang ke antrian ' + x.tipe + ' — Nomor urut ' + n + ' (posisi paling bawah).', 'ok');
-        }catch(err){ toast(pesanGagal(err), 'err'); btn.disabled = false; }
-      });
-    });
-    document.getElementById('cntSudahMasuk').textContent = ms.length + ' unit';
-  }
-  /* Notifikasi MASUK hari ini yang belum ditandai — bar berkedip di atas halaman,
-     hilang setelah tombol WA / "Sudah diberi tahu" ditekan (atau keesokan hari). */
+  /* Notifikasi MASUK hari ini yang belum ditandai — bar berkedip di atas halaman
+     + ALARM: keduanya berhenti setelah tombol WA / "Sudah diberi tahu" ditekan
+     (atau keesokan hari bila tidak pernah ditandai).                         */
   const nmEl = document.getElementById('notifMasuk');
   if(nmEl){
     const aktif = store.notif.filter(n => !n.ack && n.ekspedisi === EKSPEDISI && kunciHari(n.at) === today);
     nmEl.hidden = !aktif.length;
     nmEl.innerHTML = aktif.map(barisNotif).join('');
     pasangNotifHandlers(nmEl);
+    if(aktif.length) alarmMulai(); else alarmStop();
   }
 }
 
